@@ -55,6 +55,8 @@
     languages: { selector: 'a[hreflang], a[data-dxan-lang]' },
     error: { selector: '[data-dxan-error]', titlePatterns: [] },
     internalHosts: [],
+    // Active Site Analytics (ASA) microformat of HCL DX themes (asa.page.*, asa.wcm.content_item.*): extra context
+    asa: { context: true },
     user: { enabled: false, salt: '', category: 'analytics' }
   };
 
@@ -225,6 +227,29 @@
     for (var i = 0; i < pats.length; i++) { try { if (new RegExp(pats[i], 'i').test(d.title)) return '404'; } catch (e) { /* bad pattern */ } }
     return undefined;
   }
+  // Active Site Analytics: HCL DX themes render hidden microformat spans (asa.page.id, asa.wcm.content_item.path/title).
+  // Only page and content fields are read; never asa.visitor.* (user data).
+  function asaText(root, cls) {
+    var n = root && root.querySelector('[class~="' + cls + '"]');
+    return n ? clean(String(n.textContent || '').replace(/\s+/g, ' ')) : undefined;
+  }
+  function asaContext() {
+    var out = {};
+    if (!cfg.asa || cfg.asa.context === false) return out;
+    var pg = d.getElementById('asa.page');
+    if (pg) {
+      var id = asaText(pg, 'asa.page.id'); if (id) out.pageId = id;
+      var t = asaText(pg, 'asa.page.title'); if (t) out.pageTitle = scrub(t, 150);
+    }
+    var cp = asaText(d, 'asa.wcm.content_item.path');
+    if (cp) {
+      var parts = cp.split('/');
+      out.library = parts[0];
+      if (parts.length > 2) out.siteAreaPath = parts.slice(1, -1).join('/');
+      var ct = asaText(d, 'asa.wcm.content_item.title'); if (ct) out.contentTitle = scrub(ct, 150);
+    }
+    return out;
+  }
   // Portal 8.5 based themes (BluePrint, Woodburn Studio, custom) publish ibmCfg: use it when WCM gives nothing
   function themeContext() {
     var ib = w.ibmCfg || {}, pc = ib.portalConfig || {}, tc = ib.themeConfig || {}, out = {};
@@ -236,7 +261,7 @@
     return out;
   }
   function buildContext() {
-    var c = merge(themeContext(), merge(cfg.context, ctxExtra));
+    var c = merge(merge(asaContext(), themeContext()), merge(cfg.context, ctxExtra));
     var path = cleanPath(w.location.pathname);
     var status = errorStatus(c);
     var auth = typeof c.authenticated === 'boolean' ? c.authenticated : clean(c.authenticated);
@@ -339,6 +364,28 @@
           q.push(['setCustomUrl', p.page_location]); q.push(['setDocumentTitle', p.page_title]); q.push(['trackPageView']);
         } else if (ev.name === 'search') q.push(['trackSiteSearch', p.search_term, p.dx_language || false, p.results_count]);
         else q.push(['trackEvent', o.category || 'DX', ev.name, p.link_url || p.file_name || p.video_title || p.form_name || p.percent_scrolled || '']);
+      }
+    };
+  };
+
+  // HCL Discover (session replay, formerly Tealeaf): DX events as custom events of the Discover UI Capture SDK (TLT).
+  // The SDK itself sets cookies (TLTSID): load it only with consent (DX Cookie Consent script blocking).
+  factories.hclDiscover = function (api, o) {
+    var pending = [], timer = null;
+    function ready() { return w.TLT && typeof w.TLT.logCustomEvent === 'function' && (typeof w.TLT.isInitialized !== 'function' || w.TLT.isInitialized()); }
+    function flush() {
+      if (!ready()) return false;
+      while (pending.length) { var e = pending.shift(); try { w.TLT.logCustomEvent(e[0], e[1]); } catch (x) { warn('hclDiscover: ' + x.message); } }
+      if (timer) { clearInterval(timer); timer = null; }
+      return true;
+    }
+    return {
+      consentMode: false, // Discover does not know Consent Mode: only with consent
+      send: function (ev) {
+        if (ev.name === 'page_view' && o.pageView !== 'all') return; // Discover records page loads itself
+        pending.push([(o.eventPrefix === undefined ? 'dxan_' : o.eventPrefix) + ev.name, merge({ event_id: ev.id }, ev.params)]);
+        if (pending.length > 50) pending.shift();
+        if (!flush() && !timer) { var n = 0; timer = setInterval(function () { if (flush() || ++n > 60) { clearInterval(timer); timer = null; } }, 500); }
       }
     };
   };

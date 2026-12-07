@@ -18,6 +18,12 @@
       if (q.get('reload') === '0') c.reloadOnWithdraw = false;
       if (q.get('jur')) c.jurisdiction = q.get('jur'); // DX Cookie Consent >= 0.4 jurisdiction profiles
       if (q.get('matomo') === '1') window.DXAnalyticsConfig = { destinations: { matomo: { enabled: true, pageView: 'all' } } };
+      // ?discover=1: fake HCL Discover UI Capture SDK (TLT) that records custom events in window.__tlt (no network)
+      if (q.get('discover') === '1') {
+        window.__tlt = [];
+        window.TLT = { isInitialized: function () { return true; }, logCustomEvent: function (n, d) { window.__tlt.push({ name: n, data: d }); } };
+        window.DXAnalyticsConfig = { destinations: { hclDiscover: { enabled: true } } };
+      }
     })();
   </script>
 

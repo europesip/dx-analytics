@@ -319,6 +319,36 @@ test('Portal 8.5 theme context (ibmCfg) fills what WCM does not give', async () 
   await context.close();
 });
 
+test('Active Site Analytics microformat (asa.page.id, asa.wcm.content_item) fills the context, never asa.visitor', async () => {
+  const { context, page } = await open('?gcm=basic');
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML('beforeend', '<div class="asa.page asa-hidden" id="asa.page"><span class="asa.page.id">Z6_ASA0000000000000000000</span></div>'
+      + '<span class="asa.wcm.content_item.path" style="display:none">europesip_es/europesip/home/seo</span>'
+      + '<span class="asa.wcm.content_item.title" style="display:none">Inicio</span>'
+      + '<span class="asa.visitor.id" style="display:none">uid=jdoe,o=people</span>');
+    DXAnalytics.setContext({});
+  });
+  const ctx = await page.evaluate(() => DXAnalytics.getContext());
+  assert.equal(ctx.page.id, 'Z6_ASA0000000000000000000');
+  assert.ok(!JSON.stringify(ctx).includes('jdoe'), 'no visitor data');
+  await context.close();
+});
+
+test('HCL Discover destination: DX events as TLT custom events, only after consent, no page_view by default', async () => {
+  const { context, page } = await open('?gcm=advanced&discover=1');
+  await clickNoNav(page, '#out');
+  await settle(page);
+  assert.equal((await page.evaluate(() => window.__tlt.length)), 0, 'nothing before consent, not even in advanced mode');
+  await acceptAll(page);
+  await clickNoNav(page, '#out');
+  await settle(page);
+  const tlt = await page.evaluate(() => window.__tlt);
+  assert.ok(tlt.some((e) => e.name === 'dxan_outbound_click' && e.data.event_id), 'custom event logged');
+  assert.ok(!tlt.some((e) => e.name === 'dxan_page_view'), 'Discover records page loads itself');
+  assert.ok(!JSON.stringify(tlt).includes('@'), 'no e-mail addresses');
+  await context.close();
+});
+
 test('context from data attributes (WCM tags with quotes) and per-destination event filters', async () => {
   const context = await browser.newContext();
   await context.route('**/*', async (route) => {

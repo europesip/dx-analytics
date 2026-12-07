@@ -46,11 +46,11 @@ parámetros (pueden llevar tokens o datos personales). El módulo depura los tex
 |---|---|---|
 | Etiqueta GA4 en el tema + medición mejorada | Páginas, desplazamiento al 90 %, clics salientes, descargas por extensión, búsqueda por parámetro, YouTube con API | Sin contexto de DX; no ve DAM sin extensión, ni Script Applications, ni formularios de Leap; no sabe del consentimiento por sí mismo |
 | GTM con disparadores propios | Todo es posible | Cada portal se configura a mano, sin el contexto de DX (habría que extraerlo del DOM con variables frágiles); se pierde al cambiar de tema |
-| Active Site Analytics (WebSphere Portal 8.x, agregadores ASA del tema) | Metadatos de página y portlet en el DOM | Pensado para IBM Digital Analytics/Coremetrics; sin eventos modernos, sin Consent Mode; no es un camino actual en DX Compose |
+| Active Site Analytics (WebSphere Portal 8.x, agregadores ASA del tema) | Metadatos de página y portlet en el DOM | Pensado para IBM Digital Analytics/Coremetrics; sin eventos modernos, sin Consent Mode. DX Analytics lee su microformato como contexto (sin datos del visitante) |
 | Adobe Client Data Layer (ACDL, MIT) / W3C CEDDL | Un estándar de capa de datos | Genérico: no rellena nada de DX; pensado para Adobe Launch. DX Analytics podría publicar también en formato ACDL (adaptador, fase 3) |
 | Matomo Tag Manager, Piwik PRO | Gestor de etiquetas y analítica con opción europea | Igual que GTM: hay que construir el contexto de DX |
 | Plausible, Umami, Simple Analytics | Analítica ligera sin cookies | Pocos eventos, sin contexto de DX; su exención del consentimiento depende del país (ver 4) |
-| HCL Discover (repetición de sesiones) | Experiencia de usuario, errores | Producto de licencia, complementario; no sustituye a la analítica web |
+| HCL Discover (repetición de sesiones) | Experiencia de usuario, errores | Producto de licencia, complementario; DX Analytics puede enviarle sus eventos (destino opcional `hclDiscover`) |
 
 Conclusión: no hay nada que dé **contexto de HCL DX + eventos de portal + respeto al consentimiento** listo para usar.
 DX Analytics se apoya en los destinos que ya existen (GA4, GTM, Matomo) en lugar de competir con ellos.

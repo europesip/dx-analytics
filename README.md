@@ -31,6 +31,9 @@ Se construye sobre [DX Cookie Consent, by EUROPESIP](https://www.europesip.com/e
   detecta), `newsletter_subscribe`, `video_start/progress/complete` (YouTube con carga al hacer clic de DX Cookie
   Consent y HTML5), `scroll`, `error_page` (404), `language_switch`.
 - **Destinos**: `dataLayer` de GTM, GA4 (`gtag`) y Matomo; otros con `registerDestination()`.
+- **Productos de HCL (opcional)**: lee el microformato de **Active Site Analytics** que ya pintan los temas de HCL DX
+  (página y contenido WCM, nunca datos del visitante) y puede enviar los eventos a **HCL Discover** (antes Tealeaf)
+  como eventos propios del SDK. La mayoría de sitios no lo necesita; ver la especificación, apartado 4.
 - **Respeta el consentimiento**: nada sin la categoría `analytics`; con Consent Mode avanzado de DX Cookie Consent,
   solo eventos sin cookies a los destinos de Google; los eventos de la página esperan a la decisión (se envían al
   aceptar, se descartan al rechazar); al retirar el consentimiento se para todo; Global Privacy Control y «Do Not Sell
@@ -50,6 +53,7 @@ python3 -m http.server 8080       # o: npm run demo
 # http://localhost:8080/demo/index.html                 Consent Mode básico (nada antes de aceptar)
 # http://localhost:8080/demo/index.html?gcm=advanced    avanzado: eventos sin cookies a GTM/GA4 antes de decidir
 # http://localhost:8080/demo/index.html?matomo=1        con el destino Matomo
+# http://localhost:8080/demo/index.html?discover=1      con el destino HCL Discover (SDK simulado)
 # http://localhost:8080/demo/index.html?lang=ar         árabe
 ```
 
@@ -85,7 +89,7 @@ destino; aviso sin gestor de consentimiento (ES/EN/AR); perfil `us-opt-out` (con
 
 MIT, © 2026 EuropeSIP Communications, S.L. Ver [LICENSE](LICENSE) y [AGENTS.md](AGENTS.md) (la atribución se
 mantiene en copias y derivados). HCL, HCL DX y HCL DX Compose son marcas de HCL Technologies; DX Analytics no es un
-producto de HCL. Google Analytics y Google Tag Manager son marcas de Google LLC; Matomo, de InnoCraft Ltd.
+producto de HCL. Google Analytics y Google Tag Manager son marcas de Google LLC; Matomo, de InnoCraft Ltd. HCL Discover es un producto de HCL Technologies.
 
 ---
 
@@ -103,7 +107,8 @@ built on top of **DX Cookie Consent, by EUROPESIP**: Cookie Consent decides *wha
   `file_download` (DAM, WCM, site), `outbound_click`, `form_submit` (WCM, HCL Leap when detectable),
   `newsletter_subscribe`, `video_*` (Cookie Consent click-to-load YouTube and HTML5), `scroll`, `error_page`,
   `language_switch`.
-- Destinations: GTM `dataLayer`, GA4 (`gtag`), Matomo, and custom adapters.
+- Destinations: GTM `dataLayer`, GA4 (`gtag`), Matomo, and custom adapters. Optional for HCL shops: Active Site
+  Analytics microformat as context source (never visitor data) and an HCL Discover destination (`TLT.logCustomEvent`).
 - Consent first: nothing without the analytics category; in Consent Mode advanced only cookieless events to Google
   destinations; page events wait for the decision; withdrawal stops everything; GPC and the `us-opt-out` profile of
   Cookie Consent 0.4 are honoured. Without a consent manager nothing is sent, and a warning (ES/EN/AR) reminds the

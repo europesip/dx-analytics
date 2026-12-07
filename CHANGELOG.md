@@ -2,6 +2,14 @@
 
 All notable changes to DX Analytics, by EUROPESIP. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+- Optional HCL integrations: the Active Site Analytics microformat of HCL DX themes (`asa.page.id`,
+  `asa.wcm.content_item.*`) as a lower-priority context source (`asa.context`, on by default, never `asa.visitor.*`),
+  and the `hclDiscover` destination (HCL Discover UI Capture SDK, `TLT.logCustomEvent`, consent only, no `page_view` by
+  default, buffers until the SDK loads). Demo `?discover=1` and tests.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added
