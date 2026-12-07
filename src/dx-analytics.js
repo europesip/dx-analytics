@@ -58,6 +58,18 @@
     user: { enabled: false, salt: '', category: 'analytics' }
   };
 
+  // Shown to whoever enables analytics (config component, console without DX Cookie Consent, docs, demo)
+  var NOTICE_URL = 'https://www.europesip.com/{lang}/europesip/productos/dx-cookie-consent';
+  var NOTICE = {
+    es: 'Recuerda que, si activas la analítica, debes tener en cuenta la normativa de cookies y privacidad de cada región y si el usuario debe ser informado o dar su consentimiento previamente. Te recomendamos usar un gestor de consentimiento de cookies, como por ejemplo DX Cookie Consent, by EUROPESIP.',
+    en: 'Remember that, if you enable analytics, you must take into account the cookie and privacy rules of each region and whether the user must be informed or give their consent beforehand. We recommend using a cookie consent manager, such as DX Cookie Consent, by EUROPESIP.',
+    ar: 'تذكّر أنه إذا فعّلت التحليلات، فعليك مراعاة قواعد ملفات تعريف الارتباط والخصوصية في كل منطقة، وما إذا كان يجب إعلام المستخدم أو الحصول على موافقته مسبقًا. ننصحك باستخدام أداة لإدارة الموافقة على ملفات تعريف الارتباط، مثل DX Cookie Consent, by EUROPESIP.'
+  };
+  function notice(lang) {
+    var l = NOTICE[lang] ? lang : 'en';
+    return { language: l, text: NOTICE[l], url: NOTICE_URL.replace('{lang}', l) };
+  }
+
   // ---------------------------------------------------------------------------------------------------------------
   // Helpers
   // ---------------------------------------------------------------------------------------------------------------
@@ -73,6 +85,8 @@
   function readJson(id) {
     var n = d.getElementById(id);
     if (!n) return {};
+    // <div id="dxan-context" hidden data-content-title="..."> is safer than JSON for WCM tags (quotes in titles)
+    if (n.tagName !== 'SCRIPT') { var o = {}; Object.keys(n.dataset || {}).forEach(function (k) { o[k] = n.dataset[k]; }); return o; }
     try { return JSON.parse(n.textContent || '{}'); } catch (e) { warn('invalid JSON in #' + id + ': ' + e.message); return {}; }
   }
   function warn(m) { if (w.console) console.warn('[dx-analytics] ' + m); }
@@ -141,6 +155,7 @@
   var lastSearch = null;
   var initialized = false;
   var hashedUser = null;
+  var warnings = [];
 
   // ---------------------------------------------------------------------------------------------------------------
   // Consent: DX Cookie Consent decides what may run
@@ -154,8 +169,9 @@
     if (!c) return conf.requireCmp ? 'pending' : (gpc() && conf.honorGpc !== false ? 'optout' : 'granted');
     var decided = null;
     try { decided = c.getConsent(); } catch (e) { decided = null; }
-    if (gpc() && conf.honorGpc !== false && (conf.honorGpc === true || !decided || !decided.categories || !decided.categories[cat])) return 'optout';
-    if (typeof c.isOptedOut === 'function' && c.isOptedOut(cat)) return 'optout'; // DX Cookie Consent >= 0.4 (us-opt-out)
+    // An implicit consent (opt-out / notice profiles of DX Cookie Consent >= 0.4) is not a decision of the visitor
+    var explicit = decided && !decided.implicit && decided.categories && decided.categories[cat];
+    if (gpc() && conf.honorGpc !== false && (conf.honorGpc === true || !explicit)) return 'optout';
     if (c.hasConsent(cat)) return 'granted';
     return decided ? 'denied' : 'pending';
   }
@@ -207,11 +223,21 @@
     for (var i = 0; i < pats.length; i++) { try { if (new RegExp(pats[i], 'i').test(d.title)) return '404'; } catch (e) { /* bad pattern */ } }
     return undefined;
   }
+  // Portal 8.5 based themes (BluePrint, Woodburn Studio, custom) publish ibmCfg: use it when WCM gives nothing
+  function themeContext() {
+    var ib = w.ibmCfg || {}, pc = ib.portalConfig || {}, tc = ib.themeConfig || {}, out = {};
+    if (typeof pc.isUserLoggedIn === 'boolean') out.authenticated = pc.isUserLoggedIn;
+    if (pc.currentPageOID) out.pageId = String(pc.currentPageOID);
+    if (pc.isVirtualPortal === false) out.virtualPortal = '';
+    if (tc.themeUniqueName) out.theme = String(tc.themeUniqueName);
+    if (pc.locale) out.language = String(pc.locale);
+    return out;
+  }
   function buildContext() {
-    var c = merge(cfg.context, ctxExtra);
+    var c = merge(themeContext(), merge(cfg.context, ctxExtra));
     var path = cleanPath(w.location.pathname);
     var status = errorStatus(c);
-    var auth = clean(c.authenticated);
+    var auth = typeof c.authenticated === 'boolean' ? c.authenticated : clean(c.authenticated);
     var isAuth = auth !== undefined ? toBool(auth) : /\/(myportal|mycontenthandler|wcm\/myconnect)(\/|$)/.test(path);
     var contentId = clean(c.contentId);
     var type = clean(c.pageType) || (status ? 'error' : isSearchPage(path) ? 'search' : contentId ? 'content' : 'page');
@@ -219,7 +245,7 @@
       schema: SCHEMA,
       site: { name: clean(c.siteName), virtualPortal: clean(c.virtualPortal) || '', theme: clean(c.theme) },
       page: {
-        uniqueName: clean(c.pageUniqueName), title: clean(c.pageTitle) || scrub(d.title, 150), path: path,
+        id: clean(c.pageId), uniqueName: clean(c.pageUniqueName), title: clean(c.pageTitle) || scrub(d.title, 150), path: path,
         type: type, language: language(c), siteArea: clean(c.siteAreaPath), status: status ? String(status) : '200'
       },
       content: { id: contentId, title: clean(c.contentTitle), authoringTemplate: clean(c.authoringTemplate), library: clean(c.library) },
@@ -348,7 +374,7 @@
     if (state !== lastState) onConsent();
     var pending = false;
     Object.keys(dests).forEach(function (n) {
-      if (ev.sent[n]) return;
+      if (ev.sent[n] || !wants(n, ev.name)) return;
       if (mayReceive(dests[n], state)) {
         try { dests[n].send(ev); ev.sent[n] = true; } catch (e) { warn(n + ': ' + e.message); }
       } else pending = true;
@@ -358,6 +384,13 @@
       if (queue.length > cfg.consent.maxQueue) queue.shift();
     }
     record(ev, state);
+  }
+  // destinations.<name>.events (allow list) and .exclude: e.g. leave to GA4 Enhanced measurement what it already measures
+  function wants(n, name) {
+    var o = cfg.destinations[n] || {};
+    if (Array.isArray(o.events) && o.events.indexOf(name) === -1 && !(o.events.indexOf('video') !== -1 && /^video_/.test(name))) return false;
+    if (Array.isArray(o.exclude) && (o.exclude.indexOf(name) !== -1 || (o.exclude.indexOf('video') !== -1 && /^video_/.test(name)))) return false;
+    return true;
   }
   function record(ev, state) {
     var entry = { id: ev.id, name: ev.name, params: ev.params, consent: state, sentTo: Object.keys(ev.sent) };
@@ -577,6 +610,7 @@
     d.addEventListener('consent:changed', onConsent);
     d.addEventListener('dxcc:changed', onConsent);
     d.addEventListener('dxcc:ready', onConsent);
+    d.addEventListener('dxcc:jurisdiction', onConsent); // requested from DX Cookie Consent 0.4 (setJurisdiction at run time)
     if (enabled('page_view')) pageView(false); else { lastPath = cleanPath(w.location.pathname); pushContext(); }
     if (cfg.spa.enabled) hookHistory();
     d.addEventListener('click', onClick, true);
@@ -594,6 +628,14 @@
         });
       }).observe(d.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
     }
+    // Analytics enabled without DX Cookie Consent: a warning, never a blocker (requireCmp decides what is sent)
+    if (Object.keys(dests).length && !cmp()) {
+      var n = notice(dx && dx.page.language);
+      var wn = { code: 'no-consent-manager', language: n.language, message: n.text, url: n.url, requireCmp: !!cfg.consent.requireCmp };
+      warnings.push(wn);
+      warn(n.text + ' ' + n.url + (cfg.consent.requireCmp ? ' (consent.requireCmp: true, nothing is sent until a consent manager is present)' : ''));
+      emit('dxan:warning', wn);
+    }
     emit('dxan:ready', { context: dx, consent: lastState, destinations: Object.keys(dests) });
     return api;
   }
@@ -608,6 +650,8 @@
     getContext: function () { return dx ? JSON.parse(JSON.stringify(dx)) : null; },
     getConsentState: function () { return initialized ? consentState() : null; },
     getLog: function () { return log.slice(); },
+    getWarnings: function () { return warnings.slice(); },
+    notice: notice,
     getQueue: function () { return queue.map(function (e) { return { id: e.id, name: e.name }; }); },
     registerDestination: function (name, factory) { factories[name] = factory; if (initialized && cfg.destinations[name]) buildDestinations(); },
     getConfig: function () { return JSON.parse(JSON.stringify(cfg)); },

@@ -284,3 +284,99 @@ test('language switch, scroll depth and 404 page', async () => {
   assert.ok(e404.some((e) => e.event === 'dxan_error_page' && e.error_code === '404'));
   await context.close();
 });
+
+// DX Cookie Consent >= 0.4 only (jurisdiction profiles): run with DXCC_SRC=/path/to/dx-cookie-consent/src
+test('us-opt-out profile: measured by default, GPC and «Do Not Sell or Share» stop it', async (t) => {
+  const probe = await open('?gcm=basic');
+  const has04 = await probe.page.evaluate(() => typeof DXCookieConsent.getJurisdiction === 'function');
+  await probe.context.close();
+  if (!has04) return t.skip('DX Cookie Consent < 0.4 (set DXCC_SRC to a 0.4 build)');
+  const { context, page } = await open('?gcm=basic&jur=us-opt-out&reload=0');
+  await settle(page);
+  assert.equal(await state(page), 'granted', 'opt-out model: on until the visitor opts out');
+  assert.ok((await dxanEvents(page)).some((e) => e.event === 'dxan_page_view'));
+  await page.evaluate(() => (DXCookieConsent.doNotSell || DXCookieConsent.optOut || (() => DXCookieConsent.accept([])))());
+  await settle(page);
+  assert.notEqual(await state(page), 'granted');
+  const n = (await dxanEvents(page)).length;
+  await clickNoNav(page, '#out');
+  await settle(page);
+  assert.equal((await dxanEvents(page)).length, n, 'nothing after «Do Not Sell or Share»');
+  await context.close();
+  const gpc = await open('?gcm=basic&jur=us-opt-out', { init: () => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true }) });
+  await settle(gpc.page);
+  assert.equal(await state(gpc.page), 'optout');
+  assert.deepEqual(await dxanEvents(gpc.page), []);
+  await gpc.context.close();
+});
+
+test('Portal 8.5 theme context (ibmCfg) fills what WCM does not give', async () => {
+  const { context, page } = await open('?gcm=basic', { init: () => { window.ibmCfg = { portalConfig: { isUserLoggedIn: true, currentPageOID: 'Z6_TEST0000000000000000000', isVirtualPortal: false, locale: 'es' }, themeConfig: { themeUniqueName: 'ibm.portal.95BluePrintTheme' } }; } });
+  const ctx = await page.evaluate(() => DXAnalytics.getContext());
+  assert.equal(ctx.page.id, 'Z6_TEST0000000000000000000');
+  assert.equal(ctx.site.theme, 'Woodburn Studio', 'WCM context wins over the theme');
+  assert.equal(ctx.user.authenticated, false, 'WCM context wins over the theme');
+  await context.close();
+});
+
+test('context from data attributes (WCM tags with quotes) and per-destination event filters', async () => {
+  const context = await browser.newContext();
+  await context.route('**/*', async (route) => {
+    const u = route.request().url();
+    if (!u.startsWith(base)) return route.abort();
+    if (!u.includes('/demo/index.html')) return route.continue();
+    let html = fs.readFileSync(path.join(ROOT, 'demo/index.html'), 'utf8');
+    html = html.replace(/<script type="application\/json" id="dxan-context">[\s\S]*?<\/script>/,
+      '<div id="dxan-context" hidden data-content-title="Guía &quot;DX&quot; 2026" data-page-unique-name="demo.attrs" data-authenticated="false"></div>');
+    html = html.replace('"ga4": { "enabled": true, "id": "G-DEMO000000", "pageView": "all" }', '"ga4": { "enabled": true, "id": "G-DEMO000000", "pageView": "all", "exclude": ["scroll", "outbound_click"] }');
+    return route.fulfill({ body: html, contentType: 'text/html; charset=utf-8' });
+  });
+  const page = await context.newPage();
+  await page.goto(`${base}/demo/index.html?gcm=basic`);
+  await page.waitForFunction(() => window.DXAnalytics && DXAnalytics.getContext());
+  const ctx = await page.evaluate(() => DXAnalytics.getContext());
+  assert.equal(ctx.content.title, 'Guía "DX" 2026');
+  assert.equal(ctx.page.uniqueName, 'demo.attrs');
+  await acceptAll(page);
+  await clickNoNav(page, '#out');
+  await settle(page);
+  assert.ok((await dxanEvents(page)).some((e) => e.event === 'dxan_outbound_click'), 'dataLayer gets it');
+  assert.ok(!(await gtagEvents(page)).some((e) => e.name === 'click'), 'GA4 excluded');
+  assert.equal(await page.evaluate(() => DXAnalytics.getQueue().length), 0);
+  await context.close();
+});
+
+test('analytics without DX Cookie Consent: ES/EN/AR warning in the console, nothing blocked', async () => {
+  for (const [lang, word] of [['es', 'Recuerda'], ['en', 'Remember'], ['ar', 'تذكّر']]) {
+    const context = await browser.newContext();
+    await context.route('**/*', async (route) => {
+      const u = route.request().url();
+      if (!u.startsWith(base)) return route.abort();
+      if (!u.includes('/demo/index.html')) return route.continue();
+      let html = fs.readFileSync(path.join(ROOT, 'demo/index.html'), 'utf8');
+      html = html.replace(/<script src="vendor\/dx-cookie-consent\/dx-cookie-consent\.js"><\/script>/, '')
+        .replace(/DXCookieConsent\.[a-zA-Z]+\([^)]*\)/g, 'null')
+        .replace('"search": { "paths": ["/buscar"] },', '"search": { "paths": ["/buscar"] }, "consent": { "requireCmp": false },');
+      return route.fulfill({ body: html, contentType: 'text/html; charset=utf-8' });
+    });
+    const page = await context.newPage();
+    const warns = [], errors = [];
+    page.on('console', (m) => { if (m.type() === 'warning') warns.push(m.text()); });
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`${base}/demo/index.html?lang=${lang}`);
+    await page.waitForFunction(() => window.DXAnalytics && DXAnalytics.getContext());
+    await settle(page);
+    const w = warns.find((t) => t.includes('DX Cookie Consent, by EUROPESIP'));
+    assert.ok(w && w.includes(word), `console warning in ${lang}`);
+    assert.ok(w.includes(`https://www.europesip.com/${lang}/europesip/productos/dx-cookie-consent`));
+    assert.equal((await page.evaluate(() => DXAnalytics.getWarnings()))[0].code, 'no-consent-manager');
+    assert.equal(await state(page), 'granted', 'requireCmp: false');
+    assert.ok((await dxanEvents(page)).some((e) => e.event === 'dxan_page_view'), 'events are not blocked by the warning');
+    assert.ok((await page.textContent('#dxan-notice-text')).includes(word), 'the demo shows the notice');
+    assert.deepEqual(errors.filter((e) => !/DXCookieConsent/.test(e)), []);
+    await context.close();
+  }
+  const { context, page } = await open('?gcm=basic');
+  assert.deepEqual(await page.evaluate(() => DXAnalytics.getWarnings()), [], 'no warning with DX Cookie Consent');
+  await context.close();
+});

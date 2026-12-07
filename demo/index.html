@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DX Analytics - demo</title>
 
-  <!-- Demo only: ?lang=es|en|ar, ?gcm=basic|advanced (Consent Mode of DX Cookie Consent), ?matomo=1 -->
+  <!-- Demo only: ?lang=es|en|ar, ?gcm=basic|advanced (Consent Mode of DX Cookie Consent), ?matomo=1, ?jur=us-opt-out (0.4) -->
   <script>
     (function () {
       var q = new URLSearchParams(location.search);
@@ -16,6 +16,7 @@
       var c = window.DXCookieConsentConfig = window.DXCookieConsentConfig || {};
       c.googleConsentMode = { mode: q.get('gcm') || 'basic' };
       if (q.get('reload') === '0') c.reloadOnWithdraw = false;
+      if (q.get('jur')) c.jurisdiction = q.get('jur'); // DX Cookie Consent >= 0.4 jurisdiction profiles
       if (q.get('matomo') === '1') window.DXAnalyticsConfig = { destinations: { matomo: { enabled: true, pageView: 'all' } } };
     })();
   </script>
@@ -86,6 +87,7 @@
     form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
     video { max-width: 100%; background: #000; }
     table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    .notice { background: #fffbeb; border-color: #f59e0b; }
     td, th { border-bottom: 1px solid #e5e7eb; padding: 4px 6px; text-align: start; vertical-align: top; }
   </style>
 </head>
@@ -101,6 +103,11 @@
   </header>
 
   <main>
+    <section class="card notice" id="dxan-notice" role="note" aria-labelledby="h-notice">
+      <h2 id="h-notice">Antes de activar la analítica</h2>
+      <p id="dxan-notice-text"></p>
+    </section>
+
     <section class="card" aria-labelledby="h-state">
       <h2 id="h-state">Consentimiento y estado de la medición</h2>
       <p>DX Cookie Consent: <span class="chip" id="cc"></span> · DX Analytics: <span class="chip" id="state"></span> · cola: <span id="queue">0</span></p>
@@ -186,6 +193,12 @@
           return '<tr><td>' + e.id + '</td><td>' + esc(e.name) + '</td><td>' + esc(e.consent) + '</td><td>' + esc(e.sentTo.join(', ') || '(retenido)') + '</td><td><code>' + esc(JSON.stringify(e.params)) + '</code></td></tr>';
         }).join('');
       }
+      // The notice of the module itself, in the page language, with the link to DX Cookie Consent
+      document.addEventListener('dxan:ready', function () {
+        var n = DXAnalytics.notice(document.documentElement.lang), p = document.getElementById('dxan-notice-text');
+        p.textContent = n.text + ' ';
+        var a = document.createElement('a'); a.href = n.url; a.textContent = n.url; a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a);
+      });
       document.addEventListener('dxan:event', function () { setTimeout(render, 0); });
       document.addEventListener('dxan:consent', function () { setTimeout(render, 0); });
       document.getElementById('reset').addEventListener('click', function () { DXCookieConsent.reset(); });
