@@ -18,6 +18,6 @@ All notable changes to DX Analytics, by EUROPESIP. Format: [Keep a Changelog](ht
 - Regulatory notice (ES/EN/AR) when analytics is enabled without DX Cookie Consent (console, `dxan:warning`,
   `getWarnings()`, `notice()`), also in the `dxan-config` component, the docs and the demo.
 - Text scrubbing (e-mails, long numbers), URLs without query strings, optional salted SHA-256 user id.
-- Demo with DX Cookie Consent 0.3.0 and fake GA4; 22 tests (`node --test` + Playwright).
+- Demo with DX Cookie Consent 0.3.0 and fake GA4; 23 tests (`node --test` + Playwright).
 - HCL DX packaging: WCM components, Script Application helper, DX Delivery Operator sketch; www.europesip.com example.
 - Docs: analysis, specification, product page texts (ES/EN/AR), HCL Marketplace draft.

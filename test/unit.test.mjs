@@ -48,3 +48,8 @@ test('API surface', () => {
   for (const k of ['init', 'track', 'page', 'setContext', 'getContext', 'getConsentState', 'getLog', 'getQueue', 'registerDestination', 'on', 'version']) assert.ok(k in api, k);
   assert.equal(api.track('x'), null, 'nothing before init');
 });
+
+test('scrub keeps digits of URLs (hosts, ports, ids) but still removes e-mails', () => {
+  assert.equal(u.scrub('http://127.0.0.1:8080/demo/app/123456789', 500, true), 'http://127.0.0.1:8080/demo/app/123456789');
+  assert.equal(u.scrub('https://x.example/a/ana@example.com', 500, true), 'https://x.example/a/[email]');
+});

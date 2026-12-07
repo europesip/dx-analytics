@@ -161,7 +161,7 @@ test('SPA / Script Application route change sends page_view with the new path', 
   const pv = (await dxanEvents(page)).filter((e) => e.event === 'dxan_page_view');
   assert.equal(pv.length, 2);
   assert.equal(pv[1].spa, true);
-  assert.match(pv[1].page_location, /\/demo\/app\/servicios$/);
+  assert.match(pv[1].page_location, /^http:\/\/127\.0\.0\.1:\d+\/demo\/app\/servicios$/, 'URL digits kept');
   assert.equal(await page.evaluate(() => DXAnalytics.getContext().page.path), '/demo/app/servicios');
   const g = (await gtagEvents(page)).filter((e) => e.name === 'page_view');
   assert.ok(g.length >= 1 && g.at(-1).page_location.endsWith('/demo/app/servicios'));

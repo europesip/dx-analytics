@@ -109,12 +109,14 @@
     return null;
   }
   // Values sent to destinations: plain text, short, and never anything that looks like personal data
-  var EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/g;
+  var EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
   var LONG_DIGITS = /\d[\d\s.-]{6,}\d/g;
-  function scrub(v, max) {
+  var URL_KEYS = /(^|_)(url|location|referrer|destination)$/;
+  function scrub(v, max, isUrl) {
     if (v === undefined || v === null) return v;
     if (typeof v !== 'string') return v;
-    var s = v.replace(EMAIL, '[email]').replace(LONG_DIGITS, '[number]').replace(/\s+/g, ' ').trim();
+    // URLs (already without query string) keep their digits: host names, ports, ids in paths
+    var s = isUrl ? v.replace(EMAIL, '[email]').trim() : v.replace(EMAIL, '[email]').replace(LONG_DIGITS, '[number]').replace(/\s+/g, ' ').trim();
     return s.length > (max || 100) ? s.slice(0, max || 100) : s;
   }
   function toBool(v) {
@@ -364,7 +366,9 @@
     if (!initialized || !name) return null;
     if (DEFAULTS.events[name] !== undefined || /^video_/.test(name)) { if (!enabled(name)) return null; }
     var p = merge(contextParams(), {});
-    Object.keys(params || {}).forEach(function (k) { p[k] = typeof params[k] === 'string' ? scrub(params[k], 150) : params[k]; });
+    Object.keys(params || {}).forEach(function (k) {
+      p[k] = typeof params[k] === 'string' ? (URL_KEYS.test(k) ? scrub(params[k], 500, true) : scrub(params[k], 150)) : params[k];
+    });
     var ev = { id: ++seq, name: String(name), params: strip(p), time: Date.now(), sent: {} };
     dispatch(ev);
     return ev.id;
