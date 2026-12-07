@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT - Copyright (c) 2026 EuropeSIP Communications, S.L. -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Página no encontrada - demo</title>
+  <script>window.DXCookieConsentConfig = { googleConsentMode: { mode: 'basic' } };</script>
+  <script type="application/json" id="dxcc-config">
+  {
+    "revision": 1,
+    "policyUrl": "#politica",
+    "categories": {
+      "necessary": { "readOnly": true, "cookies": [ { "name": "dxcc_consent", "provider": "Este sitio", "purpose": { "es": "Guarda tu elección de cookies", "en": "Stores your cookie choice", "ar": "يحفظ اختيارك" }, "duration": "24 meses" } ] },
+      "analytics": { "cookies": [ { "name": "_ga", "provider": "Google", "purpose": { "es": "Google Analytics 4", "en": "Google Analytics 4", "ar": "Google Analytics 4" }, "duration": "2 años" } ] },
+      "marketing": { "cookies": [ { "name": "VISITOR_INFO1_LIVE", "provider": "YouTube (Google)", "purpose": { "es": "Vídeos incrustados", "en": "Embedded videos", "ar": "مقاطع الفيديو المضمنة" }, "duration": "6 meses" } ] }
+    },
+    "integrations": { "ga4": { "id": "G-DEMO000000", "src": "fake/gtag.js", "config": { "send_page_view": false } } },
+    "ui": { "floatingButton": true }
+  }
+  </script>
+  <link rel="stylesheet" href="vendor/dx-cookie-consent/dx-cookie-consent.css">
+  <script src="vendor/dx-cookie-consent/dx-cookie-consent.js"></script>
+  <script type="application/json" id="dxan-config">{ "destinations": { "datalayer": {}, "ga4": { "id": "G-DEMO000000" } } }</script>
+  <script src="../src/dx-analytics.js"></script>
+</head>
+<body>
+  <!-- In DX: the error page (or the theme's 404 layout) carries this marker -->
+  <main data-dxan-error="404">
+    <h1>Página no encontrada</h1>
+    <p><a href="index.html">Volver a la demo</a></p>
+  </main>
+</body>
+</html>

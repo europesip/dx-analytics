@@ -1,0 +1,208 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT - Copyright (c) 2026 EuropeSIP Communications, S.L. -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DX Analytics - demo</title>
+
+  <!-- Demo only: ?lang=es|en|ar, ?gcm=basic|advanced (Consent Mode of DX Cookie Consent), ?matomo=1 -->
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var lang = q.get('lang') || 'es';
+      document.documentElement.lang = lang;
+      if (lang === 'ar') document.documentElement.dir = 'rtl';
+      var c = window.DXCookieConsentConfig = window.DXCookieConsentConfig || {};
+      c.googleConsentMode = { mode: q.get('gcm') || 'basic' };
+      if (q.get('reload') === '0') c.reloadOnWithdraw = false;
+      if (q.get('matomo') === '1') window.DXAnalyticsConfig = { destinations: { matomo: { enabled: true, pageView: 'all' } } };
+    })();
+  </script>
+
+  <!-- 1. DX Cookie Consent, by EUROPESIP (a copy of the 0.3.0 module; in DX: WCM components dxcc-js / dxcc-css) -->
+  <script type="application/json" id="dxcc-config">
+  {
+    "revision": 1,
+    "policyUrl": "#politica",
+    "categories": {
+      "necessary": { "readOnly": true, "cookies": [ { "name": "dxcc_consent", "provider": "Este sitio", "purpose": { "es": "Guarda tu elección de cookies", "en": "Stores your cookie choice", "ar": "يحفظ اختيارك" }, "duration": "24 meses" } ] },
+      "analytics": { "cookies": [ { "name": "_ga", "provider": "Google", "purpose": { "es": "Google Analytics 4", "en": "Google Analytics 4", "ar": "Google Analytics 4" }, "duration": "2 años" } ] },
+      "marketing": { "cookies": [ { "name": "VISITOR_INFO1_LIVE", "provider": "YouTube (Google)", "purpose": { "es": "Vídeos incrustados", "en": "Embedded videos", "ar": "مقاطع الفيديو المضمنة" }, "duration": "6 meses" } ] }
+    },
+    "integrations": { "ga4": { "id": "G-DEMO000000", "src": "fake/gtag.js", "config": { "send_page_view": false } } },
+    "ui": { "floatingButton": true }
+  }
+  </script>
+  <link rel="stylesheet" href="vendor/dx-cookie-consent/dx-cookie-consent.css">
+  <script src="vendor/dx-cookie-consent/dx-cookie-consent.js"></script>
+
+  <!-- 2. DX Analytics, by EUROPESIP: configuration (WCM HTML component "dxan-config") -->
+  <script type="application/json" id="dxan-config">
+  {
+    "destinations": {
+      "datalayer": { "enabled": true, "eventPrefix": "dxan_" },
+      "ga4": { "enabled": true, "id": "G-DEMO000000", "pageView": "all" }
+    },
+    "search": { "paths": ["/buscar"] },
+    "video": { "progress": [25, 50, 75] }
+  }
+  </script>
+  <!-- 3. HCL DX context (WCM HTML component "dxan-context": in DX the values come from WCM tags, see dx/wcm/) -->
+  <script type="application/json" id="dxan-context">
+  {
+    "siteName": "Demo",
+    "virtualPortal": "",
+    "theme": "Woodburn Studio",
+    "pageUniqueName": "demo.home",
+    "pageTitle": "Inicio",
+    "siteAreaPath": "/Demo/Inicio",
+    "contentId": "1b2c3d4e-0000-4000-8000-000000000001",
+    "contentTitle": "Inicio",
+    "authoringTemplate": "Pagina Landing",
+    "library": "Demo",
+    "authenticated": "false"
+  }
+  </script>
+  <script src="../src/dx-analytics.js"></script>
+
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2937; background: #f8fafc; line-height: 1.55; }
+    header { background: linear-gradient(88deg, #ff0a6c, #0040ff); color: #fff; padding: 28px 16px; }
+    header h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    header p { margin: 0; }
+    header a { color: #fff; }
+    main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 400px; display: grid; gap: 20px; }
+    section.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; }
+    h2 { margin-top: 0; font-size: 1.15rem; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; max-height: 320px; margin: 0; }
+    .grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; background: #fee2e2; color: #7f1d1d; }
+    .chip.on { background: #dcfce7; color: #14532d; }
+    .chip.mid { background: #fef3c7; color: #78350f; }
+    button.demo, input, .btn { min-height: 38px; padding: 6px 12px; border-radius: 8px; border: 1px solid #9ca3af; background: #fff; font: inherit; }
+    button.demo { cursor: pointer; }
+    nav a { margin-inline-end: 12px; }
+    form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+    video { max-width: 100%; background: #000; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    td, th { border-bottom: 1px solid #e5e7eb; padding: 4px 6px; text-align: start; vertical-align: top; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DX Analytics, by EUROPESIP</h1>
+    <p>Demo: etiquetado analítico para portales HCL DX sobre DX Cookie Consent. Sin seguimiento real: el ID de GA4 es ficticio y no sale ninguna petición.</p>
+    <nav aria-label="Idioma y modo">
+      <a href="?lang=es" hreflang="es">ES</a><a href="?lang=en" hreflang="en" id="lang-en">EN</a><a href="?lang=ar" hreflang="ar">AR</a> |
+      <a href="?gcm=basic">Consent Mode básico</a><a href="?gcm=advanced">avanzado</a><a href="?matomo=1">con Matomo</a> |
+      <a href="404.html">Página 404</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="h-state">
+      <h2 id="h-state">Consentimiento y estado de la medición</h2>
+      <p>DX Cookie Consent: <span class="chip" id="cc"></span> · DX Analytics: <span class="chip" id="state"></span> · cola: <span id="queue">0</span></p>
+      <p>
+        <button type="button" class="demo" data-dxcc-open>Configurar cookies</button>
+        <button type="button" class="demo" id="reset">Borrar mi elección</button>
+      </p>
+      <div class="grid2">
+        <div><h3>Contexto HCL DX (dataLayer <code>dx</code>)</h3><pre id="ctx"></pre></div>
+        <div><h3>dataLayer (últimas entradas)</h3><pre id="dl"></pre></div>
+      </div>
+      <h3>Eventos de DX Analytics</h3>
+      <table><thead><tr><th>#</th><th>Evento</th><th>Consentimiento</th><th>Enviado a</th><th>Parámetros</th></tr></thead><tbody id="events"></tbody></table>
+    </section>
+
+    <section class="card" aria-labelledby="h-spa">
+      <h2 id="h-spa">Script Application (cambio de ruta sin recargar)</h2>
+      <p>
+        <button type="button" class="demo" id="spa-servicios" data-route="/demo/app/servicios">Ir a /app/servicios</button>
+        <button type="button" class="demo" id="spa-contacto" data-route="/demo/app/contacto">Ir a /app/contacto</button>
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="h-links">
+      <h2 id="h-links">Descargas y enlaces externos</h2>
+      <ul>
+        <li><a id="dl-pdf" href="files/ficha-producto.pdf" target="_blank">Ficha de producto (PDF, fichero del sitio)</a></li>
+        <li><a id="dl-wcm" href="/wps/wcm/connect/demo/documentos/catalogo.docx" target="_blank">Catálogo (componente de fichero WCM)</a></li>
+        <li><a id="dl-dam" href="/dx/api/dam/v1/collections/c1/items/i1/renditions/r1?binary=true" target="_blank">Imagen de DAM (rendition)</a></li>
+        <li><a id="out" href="https://www.example.com/pagina?utm_source=demo" target="_blank" rel="noopener">Enlace externo (example.com)</a></li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="h-search">
+      <h2 id="h-search">Búsqueda (DX Search)</h2>
+      <form role="search" id="search" action="/buscar">
+        <input type="search" name="query" id="q" aria-label="Buscar" value="dx compose">
+        <button type="submit" class="demo">Buscar</button>
+      </form>
+      <div id="results"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-forms">
+      <h2 id="h-forms">Formularios</h2>
+      <form id="contacto" name="contacto" action="/wps/portal/demo/contacto">
+        <input name="email" aria-label="Correo" value="persona@example.com"><button type="submit" class="demo">Enviar consulta</button>
+      </form>
+      <form id="newsletter" data-dxan-newsletter action="/subscription/form">
+        <input name="email" aria-label="Correo para el boletín" value="persona@example.com"><button type="submit" class="demo">Suscribirme al boletín</button>
+      </form>
+      <p>Nunca se envían los valores de los campos: solo el identificador y el tipo de formulario.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-video">
+      <h2 id="h-video">Vídeo</h2>
+      <p>YouTube con carga al hacer clic de DX Cookie Consent: al cargarlo se mide <code>video_start</code>.</p>
+      <div class="dxcc-embed" id="yt" data-category="marketing" data-service="youtube" data-video-id="llELFYA2Mkw" data-title="DX Installer Wizard, by EuropeSIP"></div>
+      <p>Vídeo HTML5 (coloque un MP4 en <code>demo/files/muestra.mp4</code> para reproducirlo):</p>
+      <video id="html5" controls preload="none" title="Vídeo de muestra" src="files/muestra.mp4" width="320"></video>
+    </section>
+
+    <section class="card" id="politica"><h2>Política de cookies (ejemplo)</h2><div data-dxcc-cookie-table></div></section>
+  </main>
+
+  <script>
+    (function () {
+      function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+      function render() {
+        if (!window.DXAnalytics || !DXAnalytics.getContext()) return;
+        var c = DXCookieConsent.getConsent();
+        var cc = document.getElementById('cc');
+        cc.textContent = c ? ('analytics: ' + (c.categories.analytics ? 'sí' : 'no')) : 'sin decidir';
+        cc.className = 'chip ' + (c && c.categories.analytics ? 'on' : c ? '' : 'mid');
+        var st = DXAnalytics.getConsentState(), s = document.getElementById('state');
+        s.textContent = st + (DXAnalytics.getConfig().consent && st !== 'granted' ? '' : '');
+        s.className = 'chip ' + (st === 'granted' ? 'on' : st === 'pending' ? 'mid' : '');
+        document.getElementById('queue').textContent = DXAnalytics.getQueue().length;
+        document.getElementById('ctx').textContent = JSON.stringify(DXAnalytics.getContext(), null, 2);
+        document.getElementById('dl').textContent = (window.dataLayer || []).slice(-14).map(function (e) {
+          return e && e.length !== undefined && typeof e !== 'string' ? 'gtag(' + Array.prototype.map.call(e, function (a) { return JSON.stringify(a); }).join(', ') + ')' : JSON.stringify(e);
+        }).join('\n');
+        document.getElementById('events').innerHTML = DXAnalytics.getLog().slice().reverse().map(function (e) {
+          return '<tr><td>' + e.id + '</td><td>' + esc(e.name) + '</td><td>' + esc(e.consent) + '</td><td>' + esc(e.sentTo.join(', ') || '(retenido)') + '</td><td><code>' + esc(JSON.stringify(e.params)) + '</code></td></tr>';
+        }).join('');
+      }
+      document.addEventListener('dxan:event', function () { setTimeout(render, 0); });
+      document.addEventListener('dxan:consent', function () { setTimeout(render, 0); });
+      document.getElementById('reset').addEventListener('click', function () { DXCookieConsent.reset(); });
+      document.querySelectorAll('[data-route]').forEach(function (b) {
+        b.addEventListener('click', function () { history.pushState({}, '', b.getAttribute('data-route') + location.search); document.title = b.textContent.replace('Ir a ', '') + ' - demo'; });
+      });
+      // Demo search: renders fake results the way a DX Search portlet would (no navigation)
+      document.getElementById('search').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var r = document.getElementById('results');
+        r.innerHTML = '';
+        setTimeout(function () { r.innerHTML = '<p data-dxan-search-results="3">3 resultados para «' + esc(document.getElementById('q').value) + '»</p>'; }, 300);
+      });
+      ['contacto', 'newsletter'].forEach(function (id) { document.getElementById(id).addEventListener('submit', function (e) { e.preventDefault(); }); });
+      setInterval(render, 1000);
+      document.addEventListener('dxan:ready', function () { setTimeout(render, 0); });
+    })();
+  </script>
+</body>
+</html>
