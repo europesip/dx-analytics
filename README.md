@@ -92,6 +92,23 @@ destino; aviso sin gestor de consentimiento (ES/EN/AR); perfil `us-opt-out` (con
 - [docs/web/](docs/web/): textos de la página de producto (ES, EN, AR).
 - [docs/MARKETPLACE.md](docs/MARKETPLACE.md): borrador de la ficha del HCL Marketplace (no enviado).
 
+## GA4 y Tag Manager gestionados por la CMP
+
+GA4 se carga **mediante la etiqueta de Google (`gtag.js`) o Google Tag Manager**, y **quien decide si se ejecuta es la
+CMP**: DX Cookie Consent, o una CMP externa (OneTrust, Cookiebot, Didomi…) conectada a DX Cookie Consent mediante sus
+adaptadores. DX Analytics no carga GA4 por su cuenta: se limita a enviar los eventos del portal a `dataLayer` / `gtag`
+y solo cuando la CMP lo permite (Consent Mode básico o avanzado). En GTM, las etiquetas que no son de Google deben
+llevar la comprobación de consentimiento adicional (`analytics_storage`).
+
+## Hoja de ruta
+
+- **GA4 / GTM con CMP externa**: probar el flujo completo con los adaptadores de OneTrust, Cookiebot y Didomi de DX
+  Cookie Consent (hoy probado con el banner propio, CookieConsent v3 y Klaro!).
+- **Plantilla de contenedor GTM** para HCL DX (variables `dx.*`, activadores `dxan_*`, comprobaciones de consentimiento)
+  lista para importar.
+- **Matomo sin cookies** en un portal real (0.2.0 ya lo soporta).
+- **Más destinos**: Adobe Analytics, Piwik PRO y Plausible/Umami.
+
 ## Licencia y atribución
 
 MIT, © 2026 EuropeSIP Communications, S.L. Ver [LICENSE](LICENSE) y [AGENTS.md](AGENTS.md) (la atribución se
@@ -119,6 +136,10 @@ Cookie Consent decides *what may run*; DX Analytics provides *what to measure*. 
 - Destinations: GTM `dataLayer`, GA4 (`gtag`), Matomo (also before the decision and after a rejection when DX Cookie
   Consent 0.5 runs Matomo cookieless), and custom adapters. Optional for HCL shops: Active Site
   Analytics microformat as context source (never visitor data) and an HCL Discover destination (`TLT.logCustomEvent`).
+- GA4 is loaded **through the Google tag or Google Tag Manager and governed by the CMP** (DX Cookie Consent, or an
+  external CMP such as OneTrust, Cookiebot or Didomi through its adapters); DX Analytics only feeds `dataLayer`/`gtag`
+  when consent allows. Roadmap: end-to-end tests with external CMP adapters, an importable GTM container template for
+  HCL DX, cookieless Matomo on a live portal, more destinations (Adobe Analytics, Piwik PRO, Plausible/Umami).
 - Consent first: nothing without the analytics category; in Consent Mode advanced only cookieless events to Google
   destinations; page events wait for the decision; withdrawal stops everything; GPC and the `us-opt-out` profile of
   Cookie Consent 0.4 are honoured. Without a consent manager nothing is sent, and a warning (ES/EN/AR) reminds the
