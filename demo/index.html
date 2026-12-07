@@ -17,7 +17,9 @@
       c.googleConsentMode = { mode: q.get('gcm') || 'basic' };
       if (q.get('reload') === '0') c.reloadOnWithdraw = false;
       if (q.get('jur')) c.jurisdiction = q.get('jur'); // DX Cookie Consent >= 0.4 jurisdiction profiles
-      if (q.get('matomo') === '1') window.DXAnalyticsConfig = { destinations: { matomo: { enabled: true, pageView: 'all' } } };
+      if (q.get('matomo') === '1' || q.get('matomo') === 'cookieless') window.DXAnalyticsConfig = { destinations: { matomo: { enabled: true, pageView: 'all' } } };
+      // ?matomo=cookieless: DX Cookie Consent 0.5 runs Matomo without cookies before the decision (fake matomo.js)
+      if (q.get('matomo') === 'cookieless') c.integrations = { matomo: { url: location.origin + '/demo/fake/', siteId: 1, src: 'fake/matomo.js', cookieless: true } };
       // ?discover=1: fake HCL Discover UI Capture SDK (TLT) that records custom events in window.__tlt (no network)
       if (q.get('discover') === '1') {
         window.__tlt = [];
@@ -27,7 +29,7 @@
     })();
   </script>
 
-  <!-- 1. DX Cookie Consent, by EUROPESIP (a copy of the 0.3.0 module; in DX: WCM components dxcc-js / dxcc-css) -->
+  <!-- 1. DX Cookie Consent, by EUROPESIP (a copy of the 0.5.0 module; in DX: WCM components dxcc-js / dxcc-css) -->
   <script type="application/json" id="dxcc-config">
   {
     "revision": 1,

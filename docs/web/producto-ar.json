@@ -70,7 +70,8 @@
   "إرسال النماذج والاشتراك في النشرة، دون قيم الحقول",
   "مقاطع YouTube التي تُحمَّل عند النقر ومقاطع HTML5: البدء والتقدّم والانتهاء",
   "عمق القراءة وتغيير اللغة وصفحات 404",
-  "الوجهات: Google Tag Manager وGoogle Analytics 4 وMatomo، وغيرها عبر محوّل",
+  "الوجهات: Google Tag Manager وGoogle Analytics 4 وMatomo (أيضًا من دون ملفات تعريف الارتباط مع DX Cookie Consent 0.5)، وغيرها عبر محوّل",
+  "اختياري لعملاء HCL: سياق Active Site Analytics من قوالب HCL DX ووجهة HCL Discover (سابقًا Tealeaf)",
   "لا يُرسل شيء دون الموافقة التي يقررها DX Cookie Consent، مع قائمة انتظار حتى القرار",
   "الوضع المتقدم أو الأساسي لـ Google Consent Mode، وGlobal Privacy Control و«Do Not Sell or Share»",
   "تنبيه تنظيمي بالإسبانية والإنجليزية والعربية عند تفعيل التحليلات",
@@ -119,13 +120,23 @@
   }
  ],
  "disponibilidad": [
-  { "canal": "GitLab", "url": "https://gitlab.k3s.europesip.com/opensource/dx-analytics", "version": "0.1.0", "licencia": "MIT" },
-  { "canal": "GitHub", "url": "https://github.com/europesip/dx-analytics", "version": "0.1.0", "licencia": "MIT" }
+  {
+   "canal": "GitLab",
+   "url": "https://gitlab.k3s.europesip.com/opensource/dx-analytics",
+   "version": "0.2.0",
+   "licencia": "MIT"
+  },
+  {
+   "canal": "GitHub",
+   "url": "https://github.com/europesip/dx-analytics",
+   "version": "0.2.0",
+   "licencia": "MIT"
+  }
  ],
  "software": {
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "HCL DX Compose, HCL DX 9.5 (متصفح ويب)",
-  "softwareVersion": "0.1.0",
+  "softwareVersion": "0.2.0",
   "license": "https://opensource.org/licenses/MIT"
  },
  "docs": {
@@ -133,6 +144,17 @@
   "where": "GitLab",
   "what": "التحليل، ومواصفات dataLayer والأحداث، والإعدادات، والعقد مع DX Cookie Consent، والتثبيت على HCL DX، والعرض التوضيحي."
  },
- "videos": [],
- "enlaces_relacionados": ["dx-cookie-consent", "dx-total-experience", "dx-delivery-operator", "dx-transfer-studio"]
+ "videos": [
+  {
+   "id": "vdkPuaJAtuE",
+   "title": "DX Analytics من EUROPESIP: تحليلات تفهم HCL DX (مفتوح المصدر، MIT)",
+   "date": "2026-12-07"
+  }
+ ],
+ "enlaces_relacionados": [
+  "dx-cookie-consent",
+  "dx-total-experience",
+  "dx-delivery-operator",
+  "dx-transfer-studio"
+ ]
 }

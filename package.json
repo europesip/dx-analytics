@@ -1,6 +1,6 @@
 {
   "name": "dx-analytics",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "DX Analytics, by EUROPESIP: analytics tagging for HCL DX portals (DX Compose and DX Core), gated by DX Cookie Consent",
   "license": "MIT",
   "author": "EuropeSIP Communications, S.L.",

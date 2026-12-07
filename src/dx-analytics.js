@@ -1,5 +1,5 @@
 /*!
- * DX Analytics, by EUROPESIP - v0.1.0
+ * DX Analytics, by EUROPESIP - v0.2.0
  * Analytics tagging for HCL DX (DX Compose / DX Core) portals, gated by DX Cookie Consent, by EUROPESIP.
  * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 EuropeSIP Communications, S.L.
@@ -9,7 +9,7 @@
 
   if (w.DXAnalytics && w.DXAnalytics.__loaded) return; // rendered twice by WCM (head + foot): keep the first
 
-  var VERSION = '0.1.0';
+  var VERSION = '0.2.0';
   var SCHEMA = 1;
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -191,6 +191,7 @@
   function mayReceive(dest, state) {
     if (state === 'granted') return true;
     if (state === 'optout') return false;
+    if (typeof dest.cookieless === 'function') return dest.cookieless();
     return !!dest.consentMode && cookielessAllowed();
   }
 
@@ -356,7 +357,13 @@
 
   factories.matomo = function (api, o) {
     return {
-      consentMode: false, // Matomo does not know Consent Mode: only with consent
+      consentMode: false, // Matomo does not know Consent Mode: only with consent, unless it runs cookieless (below)
+      // DX Cookie Consent >= 0.5 can run Matomo without cookies before the decision (requireCookieConsent)
+      cookieless: function () {
+        if (o.cookieless === true || o.cookieless === false) return o.cookieless;
+        var c = cmp();
+        return !!(c && typeof c.isCookieless === 'function' && c.isCookieless('matomo'));
+      },
       send: function (ev) {
         var q = w._paq = w._paq || [], p = ev.params;
         if (ev.name === 'page_view') {

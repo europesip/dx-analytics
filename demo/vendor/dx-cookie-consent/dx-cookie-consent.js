@@ -1,5 +1,5 @@
 /*!
- * DX Cookie Consent, by EUROPESIP - v0.4.0
+ * DX Cookie Consent, by EUROPESIP - v0.5.0
  * Cookie consent module for HCL DX (DX Compose / DX Core) portals.
  * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 EuropeSIP Communications, S.L.
@@ -9,7 +9,7 @@
 
   if (w.DXCookieConsent && w.DXCookieConsent.__loaded) return; // rendered twice by WCM (head + foot): keep the first
 
-  var VERSION = '0.4.0';
+  var VERSION = '0.5.0';
   var SCHEMA = 1;
   var DAY = 864e5;
   var BROWSER_COOKIE_CAP_DAYS = 400; // Chrome caps cookie lifetime at 400 days
@@ -191,7 +191,14 @@
     defaultLanguage: 'es',
     policyUrl: '/politica-de-cookies',  // string or { es: '...', en: '...' }
     revision: 1,                  // bump it when the policy or the cookie list changes: everybody is asked again
-    maxAgeDays: 730,              // re-ask after this many days (AEPD: 24 months at most)
+    maxAgeDays: 730,              // re-ask after this many days (AEPD: 24 months at most); if not set, the profile's
+    jurisdiction: 'eu-gdpr',      // profile id (eu-gdpr, uk, us-opt-out, ksa-pdpl, uae, brazil-lgpd, notice-only,
+                                  // or one of config.profiles), or 'auto' (by visitor country, see country)
+    country: null,                // ISO 3166-1 alpha-2 for 'auto'; else <meta name="dxcc-country"> or <html data-dxcc-country>
+    countryProfiles: {},          // overrides of the country -> profile map
+    fallbackProfile: 'eu-gdpr',   // unknown country: the strictest
+    profiles: {},                 // custom profiles or overrides: { custom: { model: 'opt-in', reject: true, ... } }
+    countryEndpoint: null,        // optional: GET URL returning {"country":"US"} (consent service /consent/country)
     cookie: { name: 'dxcc_consent', domain: null, path: '/', sameSite: 'Lax', secure: null },
     categories: {
       necessary: { readOnly: true, cookies: [] },
@@ -210,6 +217,7 @@
       waitForUpdate: 500,
       adsDataRedaction: true,
       urlPassthrough: false,
+      regions: [],                // [{ region: ['US-CA', 'US'], profile: 'us-opt-out' }]: extra region-specific defaults
       mapping: {
         analytics_storage: ['analytics'],
         ad_storage: ['marketing'],
@@ -288,6 +296,40 @@
   var ui = {};                // DOM references of the built-in banner
   var initialized = false;
   var observer = null;
+  var profileId = 'eu-gdpr', profile = PROFILES['eu-gdpr'], country = null, gpc = false;
+  var userMaxAge = false;
+
+  function allProfiles() { return merge({}, PROFILES, cfg.profiles || {}); }
+  function readCountry() {
+    var c = cfg.country;
+    if (!c) { var m = d.querySelector('meta[name="dxcc-country"]'); c = m && m.getAttribute('content'); }
+    if (!c) c = d.documentElement.getAttribute('data-dxcc-country');
+    if (!c) { try { c = w.sessionStorage.getItem('dxcc_country'); } catch (e) { c = null; } }
+    c = (c || '').trim().toUpperCase();
+    return /^[A-Z]{2}$/.test(c) ? c : null;
+  }
+  function resolveProfile(id) {
+    var all = allProfiles();
+    id = id || cfg.jurisdiction || 'eu-gdpr';
+    country = null;
+    if (id === 'auto') {
+      country = readCountry();
+      var map = merge({}, COUNTRY_PROFILES, cfg.countryProfiles || {});
+      id = (country && map[country]) || cfg.fallbackProfile || 'eu-gdpr';
+    }
+    if (!all[id]) { if (w.console) console.warn('dxcc: unknown profile "' + id + '", using ' + (cfg.fallbackProfile || 'eu-gdpr')); id = cfg.fallbackProfile || 'eu-gdpr'; }
+    profileId = id; profile = all[id];
+    if (!userMaxAge && profile.reaskDays) cfg.maxAgeDays = profile.reaskDays;
+    gpc = !!(profile.gpc && w.navigator && w.navigator.globalPrivacyControl === true);
+  }
+  function optIn() { return (profile.model || 'opt-in') === 'opt-in'; }
+  // Categories before any decision in opt-out / notice profiles (GPC turns the sale/sharing categories off)
+  function implicitCategories() {
+    var o = {};
+    categoryNames().forEach(function (c) { o[c] = true; });
+    if (gpc) (profile.saleCategories || []).forEach(function (c) { o[c] = false; });
+    return o;
+  }
 
   function categoryNames() { return Object.keys(cfg.categories); }
   function isReadOnly(cat) { return !!(cfg.categories[cat] && cfg.categories[cat].readOnly); }
@@ -357,7 +399,7 @@
   function encode(s) {
     var c = {};
     categoryNames().forEach(function (k) { c[k] = s.categories[k] ? 1 : 0; });
-    var o = { s: SCHEMA, r: s.revision, id: s.id, t0: s.created, t: s.updated, c: c, src: s.source };
+    var o = { s: SCHEMA, r: s.revision, id: s.id, t0: s.created, t: s.updated, c: c, src: s.source, p: s.profile || profileId };
     if (s.issued) o.k = s.issued;   // last time the consent service issued the cookie (server side)
     return JSON.stringify(o);
   }
@@ -367,12 +409,13 @@
       if (!o || o.s !== SCHEMA || !isObj(o.c)) return null;
       var cats = {};
       Object.keys(o.c).forEach(function (k) { cats[k] = !!o.c[k]; });
-      return { id: o.id, revision: o.r, created: o.t0, updated: o.t, categories: cats, source: o.src || 'builtin', issued: o.k || 0 };
+      return { id: o.id, revision: o.r, created: o.t0, updated: o.t, categories: cats, source: o.src || 'builtin', issued: o.k || 0, profile: o.p || null };
     } catch (e) { return null; }
   }
   function isValid(s) {
     if (!s) return false;
     if (s.revision !== cfg.revision) return false;                          // policy changed
+    if (s.profile && s.profile !== profileId) return false;                 // another jurisdiction: ask again
     if (!s.updated || Date.now() - s.updated > cfg.maxAgeDays * DAY) return false; // too old: ask again
     var names = categoryNames();
     for (var i = 0; i < names.length; i++) if (!(names[i] in s.categories)) return false; // new category
@@ -411,7 +454,15 @@
     var g = cfg.googleConsentMode;
     if (!g.enabled) return;
     if (typeof w.gtag !== 'function') w.gtag = gtag;
-    var def = gcmSignals(null);
+    var all = allProfiles();
+    (g.regions || []).forEach(function (r) {
+      var pr = all[r.profile]; if (!pr || !r.region || !r.region.length) return;
+      var cats = {}; categoryNames().forEach(function (c) { cats[c] = pr.model !== 'opt-in'; });
+      var sig = gcmSignals(pr.model === 'opt-in' ? null : cats); sig.region = r.region;
+      if (g.waitForUpdate) sig.wait_for_update = g.waitForUpdate;
+      w.gtag('consent', 'default', sig);
+    });
+    var def = gcmSignals(optIn() ? null : implicitCategories());
     if (g.waitForUpdate) def.wait_for_update = g.waitForUpdate;
     w.gtag('consent', 'default', def);
     if (g.adsDataRedaction) w.gtag('set', 'ads_data_redaction', true);
@@ -463,9 +514,11 @@
     },
     matomo: {
       category: ['analytics'],
-      load: function (o) {
+      load: function (o, cats) {
         var p = w._paq = w._paq || [];
         var base = o.url.replace(/\/?$/, '/');
+        // Cookieless mode (opt-in): Matomo tracks without cookies until setCookieConsentGiven (see matomoConsent)
+        if (o.cookieless) { p.push(['requireCookieConsent']); if (allowed(cats, o.category || ['analytics'])) p.push(['setCookieConsentGiven']); }
         p.push(['trackPageView']); p.push(['enableLinkTracking']);
         p.push(['setTrackerUrl', base + 'matomo.php']); p.push(['setSiteId', String(o.siteId)]);
         return loadScript(o.src || (base + 'matomo.js'));
@@ -509,13 +562,28 @@
 
   var GOOGLE_TAGS = ['gtm', 'ga4'];   // tags that honour Consent Mode and may run cookieless in advanced mode
   function advancedMode() { var g = cfg.googleConsentMode || {}; return !!g.enabled && g.mode !== 'basic'; }
+  // Integrations that run before the decision without cookies: Google tags in advanced mode, Matomo with cookieless
+  function cookielessIntegration(name) {
+    var o = (cfg.integrations || {})[name];
+    if (!o || o.enabled === false) return false;
+    if (name === 'matomo') return !!o.cookieless;
+    return advancedMode() && GOOGLE_TAGS.indexOf(name) !== -1;
+  }
+  function anyCookieless() { return Object.keys(cfg.integrations || {}).some(cookielessIntegration); }
+  // Matomo cookieless mode: cookie consent follows the analytics category on every page and every decision
+  function matomoConsent(cats) {
+    var o = (cfg.integrations || {}).matomo;
+    if (!o || !o.cookieless || !loaded.matomo) return;
+    var p = w._paq = w._paq || [];
+    p.push([allowed(cats, o.category || INTEGRATIONS.matomo.category) ? 'setCookieConsentGiven' : 'forgetCookieConsentGiven']);
+  }
 
   function runIntegrations(cats) {
     var conf = cfg.integrations || {};
     Object.keys(conf).forEach(function (name) {
       var o = conf[name], def = INTEGRATIONS[name];
       if (!o || o.enabled === false || !def || loaded[name]) return;
-      var cookieless = advancedMode() && GOOGLE_TAGS.indexOf(name) !== -1;
+      var cookieless = cookielessIntegration(name);
       if (!cookieless && !allowed(cats, o.category || def.category)) return;
       loaded[name] = true;
       def.load(o, cats).catch(function (e) { if (w.console) console.warn(e.message); });
@@ -654,7 +722,9 @@
       updated: meta.updated || now,
       categories: next,
       source: meta.source || (adapter && adapter.name) || 'builtin',
-      issued: meta.issued || 0
+      issued: meta.issued || 0,
+      profile: profileId,
+      implicit: !!meta.implicit     // opt-out / notice default, not a decision of the visitor (never stored)
     };
     if (meta.persist !== false) persist(state);
     gcmUpdate(next);
@@ -664,7 +734,9 @@
     if (!meta.initial) cleanCookies(categoryNames().filter(function (c) { return !next[c] && lost.indexOf(c) === -1; }));
     w.dataLayer = w.dataLayer || [];
     w.dataLayer.push({ event: 'dxcc_consent_update', dxcc_categories: next });
+    var matomoBefore = !!loaded.matomo;
     runIntegrations(next);
+    if (matomoBefore && !meta.initial) matomoConsent(next);
     processDom(d);
     var detail = { consent: api.getConsent(), changed: lost, first: first, initial: !!meta.initial };
     if (!meta.initial) {
@@ -688,6 +760,7 @@
     var body = JSON.stringify({
       consentId: s.id, revision: s.revision, created: new Date(s.created).toISOString(), updated: new Date(s.updated).toISOString(),
       categories: s.categories, action: action || 'save', source: s.source, language: lang, url: w.location.href,
+      profile: s.profile || profileId, country: country, gpc: gpc,
       userAgent: navigator.userAgent, module: 'dx-cookie-consent/' + VERSION
     });
     try {
@@ -703,6 +776,7 @@
     var body = JSON.stringify({
       consentId: s.id, revision: s.revision, created: s.created, updated: s.updated, categories: s.categories,
       action: action || 'custom', source: s.source, language: lang, module: 'dx-cookie-consent/' + VERSION,
+      profile: s.profile || profileId, gpc: gpc,
       maxAgeDays: cfg.maxAgeDays
     });
     try {
@@ -799,13 +873,10 @@
       'aria-describedby': 'dxcc-banner-text', tabindex: '-1', hidden: true
     }, [
       el('h2', { id: 'dxcc-banner-title', 'class': 'dxcc-title', text: t('bannerTitle') }),
-      policyParagraph(t('bannerText'), 'dxcc-banner-text'),
-      el('div', { 'class': 'dxcc-actions' }, [
-        // Accept and reject: same component, same size, same colour (AEPD: equally visible in the first layer)
-        el('button', { type: 'button', 'class': 'dxcc-btn dxcc-btn--primary', 'data-dxcc-action': 'reject', text: t('rejectAll'), onclick: function () { api.rejectAll(); } }),
-        el('button', { type: 'button', 'class': 'dxcc-btn dxcc-btn--primary', 'data-dxcc-action': 'accept', text: t('acceptAll'), onclick: function () { api.acceptAll(); } }),
-        el('button', { type: 'button', 'class': 'dxcc-btn dxcc-btn--secondary', 'data-dxcc-action': 'configure', text: t('configure'), onclick: function (e) { api.showPreferences(e.currentTarget); } })
-      ])
+      policyParagraph(t(profile.model === 'opt-out' ? 'bannerTextOptOut' : profile.model === 'notice' ? 'bannerTextNotice' : 'bannerText'), 'dxcc-banner-text'),
+      profile.transferNotice ? el('p', { 'class': 'dxcc-text dxcc-transfer', text: t('transferText') }) : null,
+      gpc ? el('p', { 'class': 'dxcc-text dxcc-gpc', role: 'status', text: t('gpcText') }) : null,
+      el('div', { 'class': 'dxcc-actions' }, bannerButtons())
     ]);
 
     // Second layer: modal dialog with a toggle and the cookie table per category
@@ -844,12 +915,29 @@
       fab = el('button', {
         type: 'button', 'class': 'dxcc-fab dxcc-fab--' + (cfg.ui.floatingPosition || 'left'), 'aria-label': t('floatingAria'),
         hidden: true, onclick: function (e) { api.showPreferences(e.currentTarget); }
-      }, [svgIcon(), el('span', { text: t('floatingLabel') })]);
+      }, [svgIcon(), el('span', { text: profile.model === 'opt-out' ? t('privacyChoices') : t('floatingLabel') })]);
     }
     root.appendChild(banner); root.appendChild(backdrop); if (fab) root.appendChild(fab);
     // First in the body so keyboard and screen-reader users reach it before the page content
     d.body.insertBefore(root, d.body.firstChild);
     ui = { root: root, banner: banner, backdrop: backdrop, modal: modal, fab: fab };
+  }
+
+  // First-layer buttons per legal model. Opt-in: reject and accept equally prominent (AEPD, EDPB). Opt-out (US):
+  // «Do Not Sell or Share My Personal Information» next to OK. Notice: OK and configure.
+  function bannerButtons() {
+    var cfgBtn = el('button', { type: 'button', 'class': 'dxcc-btn dxcc-btn--secondary', 'data-dxcc-action': 'configure', text: t('configure'), onclick: function (e) { api.showPreferences(e.currentTarget); } });
+    if (profile.model === 'opt-out') return [
+      el('button', { type: 'button', 'class': 'dxcc-btn dxcc-btn--primary', 'data-dxcc-action': 'do-not-sell', text: t('doNotSell'), onclick: function () { api.doNotSell(); } }),
+      el('button', { type: 'button', 'class': 'dxcc-btn dxcc-btn--primary', 'data-dxcc-action': 'ok', text: t('ok'), onclick: function () { api.acceptDefaults(); } }),
+      cfgBtn];
+    if (profile.model === 'notice') return [
+      el('button', { type: 'button', 'class': 'dxcc-btn dxcc-btn--primary', 'data-dxcc-action': 'ok', text: t('ok'), onclick: function () { api.acceptDefaults(); } }),
+      cfgBtn];
+    return [
+      el('button', { type: 'button', 'class': 'dxcc-btn dxcc-btn--primary', 'data-dxcc-action': 'reject', text: t('rejectAll'), onclick: function () { api.rejectAll(); } }),
+      el('button', { type: 'button', 'class': 'dxcc-btn dxcc-btn--primary', 'data-dxcc-action': 'accept', text: t('acceptAll'), onclick: function () { api.acceptAll(); } }),
+      cfgBtn];
   }
 
   function svgIcon() {
@@ -892,7 +980,7 @@
       name: 'builtin',
       init: function () {
         buildUi();
-        if (state) hideBanner(); else showBanner();
+        if (state && !state.implicit) hideBanner(); else showBanner();
         return Promise.resolve();
       },
       showBanner: showBanner,
@@ -970,9 +1058,33 @@
         id: state.id, revision: state.revision, created: new Date(state.created).toISOString(),
         updated: new Date(state.updated).toISOString(),
         expires: new Date(state.updated + cfg.maxAgeDays * DAY).toISOString(),
-        categories: merge({}, state.categories), source: state.source
+        categories: merge({}, state.categories), source: state.source, profile: state.profile || profileId,
+        implicit: !!state.implicit
       };
     },
+    getJurisdiction: function () { return { profile: profileId, model: profile.model, country: country, gpc: gpc, definition: merge({}, profile) }; },
+    // Change the profile at run time (e.g. after countryEndpoint answers). A stored decision of another profile is
+    // asked again; in opt-out / notice profiles the defaults apply until the visitor decides.
+    setJurisdiction: function (id, c) {
+      if (c) { cfg.country = String(c).toUpperCase(); try { w.sessionStorage.setItem('dxcc_country', cfg.country); } catch (e) { /* private mode */ } }
+      var before = profileId; resolveProfile(id || cfg.jurisdiction);
+      if (before === profileId) return profileId;
+      var s = loadStored(); state = null;
+      if (s) apply(s.categories, { initial: true, persist: false, id: s.id, created: s.created, updated: s.updated, source: s.source, issued: s.issued });
+      else if (!optIn()) apply(implicitCategories(), { initial: true, persist: false, implicit: true });
+      if (adapter && adapter.name === 'builtin' && ui.root) { buildUi(); if (state && !state.implicit) hideBanner(); else showBanner(); }
+      return profileId;
+    },
+    // US opt-out: «Do Not Sell or Share My Personal Information»
+    doNotSell: function () {
+      var cats = merge({}, state ? state.categories : allCats(true));
+      (profile.saleCategories || ['analytics', 'marketing']).forEach(function (c) { if (c in cats) cats[c] = false; });
+      return decide(cats, 'do_not_sell');
+    },
+    // Opt-out / notice: keep the defaults shown in the notice (stores an explicit decision)
+    acceptDefaults: function () { return decide(state ? state.categories : (optIn() ? allCats(false) : implicitCategories()), 'ok'); },
+    // Integrations running without cookies before the decision (Consent Mode advanced, Matomo cookieless)
+    isCookieless: function (name) { return cookielessIntegration(name); },
     hasConsent: function (cat) { return allowed(state ? state.categories : null, cat); },
     acceptAll: function () { return decide(allCats(true), 'accept_all'); },
     rejectAll: function () { return decide(allCats(false), 'reject_all'); },
@@ -1025,6 +1137,8 @@
   function bindOpeners() {
     // Any element of the page (footer link, menu entry) with data-dxcc-open opens the preferences
     d.addEventListener('click', function (e) {
+      var dns = e.target && e.target.closest && e.target.closest('[data-dxcc-do-not-sell], a[href="#dxcc-do-not-sell"]');
+      if (dns) { e.preventDefault(); api.doNotSell(); return; }
       var o = e.target && e.target.closest && e.target.closest('[data-dxcc-open], a[href="#dxcc-preferences"]');
       if (!o) return;
       e.preventDefault();
@@ -1040,6 +1154,8 @@
     var given = merge({}, fromJson || {}, w.DXCookieConsentConfig || {}, userCfg || {});
     if (given.categories) base.categories = {}; // the categories of the portal replace the default ones
     cfg = merge(base, given);
+    userMaxAge = given.maxAgeDays !== undefined;
+    resolveProfile();
     if (!cfg.categories.necessary) cfg.categories = merge({ necessary: { readOnly: true, cookies: [] } }, cfg.categories);
     if (cfg.maxAgeDays > 730 && w.console) console.warn('dxcc: maxAgeDays above 24 months is not recommended by the AEPD');
     lang = detectLanguage();
@@ -1054,10 +1170,22 @@
     gcmDefault();
     if (!cfg.adapter || !cfg.adapter.name || cfg.adapter.name === 'builtin') { // with a CMP, the CMP owns the record
       var s = loadStored();
-      if (s) { state = null; apply(s.categories, { initial: true, persist: false, id: s.id, created: s.created, updated: s.updated, source: s.source, issued: s.issued }); }
+      if (s) {
+        var cats = s.categories;
+        if (gpc) { cats = merge({}, cats); (profile.saleCategories || []).forEach(function (c) { cats[c] = false; }); } // GPC wins
+        state = null; apply(cats, { initial: true, persist: false, id: s.id, created: s.created, updated: s.updated, source: s.source, issued: s.issued });
+      } else if (!optIn()) {
+        state = null; apply(implicitCategories(), { initial: true, persist: false, implicit: true });
+      }
+    }
+    if (cfg.jurisdiction === 'auto' && !country && cfg.countryEndpoint && w.fetch) {
+      // Country unknown in the page: start with the strictest profile and switch when the server answers
+      w.fetch(cfg.countryEndpoint, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { if (j && /^[A-Za-z]{2}$/.test(j.country || '')) api.setJurisdiction('auto', j.country); })
+        .catch(function () { /* keep the fallback profile */ });
     }
     // Consent Mode advanced: Google tags start now, after the default (denied) and any stored update
-    if (advancedMode()) runIntegrations(state ? state.categories : null);
+    if (anyCookieless()) runIntegrations(state ? state.categories : null);
   }
 
   w.DXCookieConsent = api;

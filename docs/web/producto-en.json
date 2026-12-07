@@ -70,7 +70,8 @@
   "Form submissions and newsletter sign-ups, without field values",
   "Click-to-load YouTube videos and HTML5 videos: start, progress and completion",
   "Reading depth, language switches and 404 pages",
-  "Destinations: Google Tag Manager, Google Analytics 4 and Matomo, and others through an adapter",
+  "Destinations: Google Tag Manager, Google Analytics 4 and Matomo (also cookieless, with DX Cookie Consent 0.5), and others through an adapter",
+  "Optional for HCL customers: Active Site Analytics context from HCL DX themes and an HCL Discover (formerly Tealeaf) destination",
   "Nothing is sent without the consent decided by DX Cookie Consent, with a queue until the decision",
   "Google Consent Mode advanced or basic, Global Privacy Control and «Do Not Sell or Share»",
   "Regulatory notice in Spanish, English and Arabic when analytics is enabled",
@@ -119,13 +120,23 @@
   }
  ],
  "disponibilidad": [
-  { "canal": "GitLab", "url": "https://gitlab.k3s.europesip.com/opensource/dx-analytics", "version": "0.1.0", "licencia": "MIT" },
-  { "canal": "GitHub", "url": "https://github.com/europesip/dx-analytics", "version": "0.1.0", "licencia": "MIT" }
+  {
+   "canal": "GitLab",
+   "url": "https://gitlab.k3s.europesip.com/opensource/dx-analytics",
+   "version": "0.2.0",
+   "licencia": "MIT"
+  },
+  {
+   "canal": "GitHub",
+   "url": "https://github.com/europesip/dx-analytics",
+   "version": "0.2.0",
+   "licencia": "MIT"
+  }
  ],
  "software": {
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "HCL DX Compose, HCL DX 9.5 (web browser)",
-  "softwareVersion": "0.1.0",
+  "softwareVersion": "0.2.0",
   "license": "https://opensource.org/licenses/MIT"
  },
  "docs": {
@@ -133,6 +144,17 @@
   "where": "GitLab",
   "what": "Analysis, dataLayer and event specification, configuration, contract with DX Cookie Consent, installation on HCL DX and demo."
  },
- "videos": [],
- "enlaces_relacionados": ["dx-cookie-consent", "dx-total-experience", "dx-delivery-operator", "dx-transfer-studio"]
+ "videos": [
+  {
+   "id": "vdkPuaJAtuE",
+   "title": "DX Analytics, by EUROPESIP: Analytics That Understand HCL DX (Open Source, MIT)",
+   "date": "2026-12-07"
+  }
+ ],
+ "enlaces_relacionados": [
+  "dx-cookie-consent",
+  "dx-total-experience",
+  "dx-delivery-operator",
+  "dx-transfer-studio"
+ ]
 }

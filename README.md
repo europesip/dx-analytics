@@ -8,9 +8,14 @@ descargas de DAM y WCM, formularios, vídeos, cambios de idioma, 404, rutas de S
 Google Tag Manager, Google Analytics 4 o Matomo **solo cuando el consentimiento lo permite**.
 
 Se construye sobre [DX Cookie Consent, by EUROPESIP](https://www.europesip.com/es/europesip/productos/dx-cookie-consent):
-**DX Cookie Consent decide qué puede ejecutarse; DX Analytics aporta qué medir.**
+**DX Cookie Consent decide qué puede ejecutarse; DX Analytics aporta qué medir.** DX Cookie Consent (MIT):
+[GitLab](https://gitlab.k3s.europesip.com/opensource/dx-cookie-consent) · [GitHub](https://github.com/europesip/dx-cookie-consent).
+Páginas de producto: DX Analytics [ES](https://www.europesip.com/es/europesip/productos/dx-analytics) ·
+[EN](https://www.europesip.com/en/europesip/productos/dx-analytics) · [AR](https://www.europesip.com/ar/europesip/productos/dx-analytics);
+DX Cookie Consent [ES](https://www.europesip.com/es/europesip/productos/dx-cookie-consent) ·
+[EN](https://www.europesip.com/en/europesip/productos/dx-cookie-consent) · [AR](https://www.europesip.com/ar/europesip/productos/dx-cookie-consent).
 
-> Estado: **0.1.0**, prueba de concepto con demo y pruebas automáticas; verificado en www.europesip.com (ES, EN, AR)
+> Estado: **0.2.0**, prueba de concepto con demo y pruebas automáticas; verificado en www.europesip.com (ES, EN, AR)
 > con su GTM y GA4 sin modificar elementos compartidos del portal. No es un producto de HCL. Este documento no es
 > asesoramiento jurídico.
 
@@ -30,7 +35,8 @@ Se construye sobre [DX Cookie Consent, by EUROPESIP](https://www.europesip.com/e
   resultados de DX Search), `file_download` (DAM, WCM, sitio), `outbound_click`, `form_submit` (WCM, HCL Leap si se
   detecta), `newsletter_subscribe`, `video_start/progress/complete` (YouTube con carga al hacer clic de DX Cookie
   Consent y HTML5), `scroll`, `error_page` (404), `language_switch`.
-- **Destinos**: `dataLayer` de GTM, GA4 (`gtag`) y Matomo; otros con `registerDestination()`.
+- **Destinos**: `dataLayer` de GTM, GA4 (`gtag`) y Matomo; otros con `registerDestination()`. Con el **modo sin cookies
+  de Matomo** de DX Cookie Consent 0.5, Matomo recibe los eventos antes de decidir y tras rechazar (sin cookies).
 - **Productos de HCL (opcional)**: lee el microformato de **Active Site Analytics** que ya pintan los temas de HCL DX
   (página y contenido WCM, nunca datos del visitante) y puede enviar los eventos a **HCL Discover** (antes Tealeaf)
   como eventos propios del SDK. La mayoría de sitios no lo necesita; ver la especificación, apartado 4.
@@ -53,11 +59,12 @@ python3 -m http.server 8080       # o: npm run demo
 # http://localhost:8080/demo/index.html                 Consent Mode básico (nada antes de aceptar)
 # http://localhost:8080/demo/index.html?gcm=advanced    avanzado: eventos sin cookies a GTM/GA4 antes de decidir
 # http://localhost:8080/demo/index.html?matomo=1        con el destino Matomo
+# http://localhost:8080/demo/index.html?matomo=cookieless   Matomo sin cookies antes de decidir (DX Cookie Consent 0.5)
 # http://localhost:8080/demo/index.html?discover=1      con el destino HCL Discover (SDK simulado)
 # http://localhost:8080/demo/index.html?lang=ar         árabe
 ```
 
-La demo carga una copia de DX Cookie Consent 0.3.0 (`demo/vendor/`) y muestra en vivo el contexto, el `dataLayer` y
+La demo carga una copia de DX Cookie Consent 0.5.0 (`demo/vendor/`) y muestra en vivo el contexto, el `dataLayer` y
 cada evento con el estado del consentimiento y los destinos que lo recibieron. No hace seguimiento real: el ID de GA4
 es ficticio y `gtag.js` es un fichero local.
 
@@ -96,8 +103,10 @@ producto de HCL. Google Analytics y Google Tag Manager son marcas de Google LLC;
 ## English summary
 
 **DX Analytics, by EUROPESIP** is open-source (MIT) analytics tagging for **HCL DX** portals (DX Compose and DX Core),
-built on top of **DX Cookie Consent, by EUROPESIP**: Cookie Consent decides *what may run*; DX Analytics provides
-*what to measure*.
+built on top of **DX Cookie Consent, by EUROPESIP** (MIT, [GitLab](https://gitlab.k3s.europesip.com/opensource/dx-cookie-consent) ·
+[GitHub](https://github.com/europesip/dx-cookie-consent), [product page](https://www.europesip.com/en/europesip/productos/dx-cookie-consent)):
+Cookie Consent decides *what may run*; DX Analytics provides *what to measure*. Status: **0.2.0**
+([product page](https://www.europesip.com/en/europesip/productos/dx-analytics)).
 
 - A standard `dataLayer` with HCL DX context on every page (page type, portal page id and unique name, title, WCM site
   area, content id/title/authoring template, language, virtual portal, anonymous or authenticated, theme, device),
@@ -107,7 +116,8 @@ built on top of **DX Cookie Consent, by EUROPESIP**: Cookie Consent decides *wha
   `file_download` (DAM, WCM, site), `outbound_click`, `form_submit` (WCM, HCL Leap when detectable),
   `newsletter_subscribe`, `video_*` (Cookie Consent click-to-load YouTube and HTML5), `scroll`, `error_page`,
   `language_switch`.
-- Destinations: GTM `dataLayer`, GA4 (`gtag`), Matomo, and custom adapters. Optional for HCL shops: Active Site
+- Destinations: GTM `dataLayer`, GA4 (`gtag`), Matomo (also before the decision and after a rejection when DX Cookie
+  Consent 0.5 runs Matomo cookieless), and custom adapters. Optional for HCL shops: Active Site
   Analytics microformat as context source (never visitor data) and an HCL Discover destination (`TLT.logCustomEvent`).
 - Consent first: nothing without the analytics category; in Consent Mode advanced only cookieless events to Google
   destinations; page events wait for the decision; withdrawal stops everything; GPC and the `us-opt-out` profile of

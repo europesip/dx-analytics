@@ -2,13 +2,20 @@
 
 All notable changes to DX Analytics, by EUROPESIP. Format: [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-07
 
 ### Added
+- Matomo destination follows the Matomo cookieless mode of DX Cookie Consent 0.5 (`isCookieless('matomo')`): events
+  before the decision and after a rejection, without cookies (issue #1). Option `destinations.matomo.cookieless`
+  (`inherit` by default, `true`, `false`). Demo `?matomo=cookieless` and test.
+- README: cross-links with DX Cookie Consent (repos and product pages ES/EN/AR); product page texts 0.2.0.
 - Optional HCL integrations: the Active Site Analytics microformat of HCL DX themes (`asa.page.id`,
   `asa.wcm.content_item.*`) as a lower-priority context source (`asa.context`, on by default, never `asa.visitor.*`),
   and the `hclDiscover` destination (HCL Discover UI Capture SDK, `TLT.logCustomEvent`, consent only, no `page_view` by
   default, buffers until the SDK loads). Demo `?discover=1` and tests.
+
+### Changed
+- The demo ships DX Cookie Consent 0.5.0 (was 0.4.0); all 26 tests run, including the `us-opt-out` profile.
 
 ## [0.1.0] - 2026-12-07
 

@@ -70,7 +70,8 @@
   "Envíos de formularios y suscripciones al boletín, sin los valores de los campos",
   "Vídeos de YouTube con carga al pulsar y vídeos HTML5: inicio, progreso y final",
   "Profundidad de lectura, cambios de idioma y páginas 404",
-  "Destinos: Google Tag Manager, Google Analytics 4 y Matomo, y otros con un adaptador",
+  "Destinos: Google Tag Manager, Google Analytics 4 y Matomo (también sin cookies, con DX Cookie Consent 0.5), y otros con un adaptador",
+  "Opcional para clientes de HCL: contexto de Active Site Analytics de los temas de HCL DX y destino HCL Discover (antes Tealeaf)",
   "Nada se envía sin el consentimiento que decide DX Cookie Consent, con cola hasta la decisión",
   "Google Consent Mode avanzado o básico, Global Privacy Control y «Do Not Sell or Share»",
   "Aviso de normativa en español, inglés y árabe al activar la analítica",
@@ -119,13 +120,23 @@
   }
  ],
  "disponibilidad": [
-  { "canal": "GitLab", "url": "https://gitlab.k3s.europesip.com/opensource/dx-analytics", "version": "0.1.0", "licencia": "MIT" },
-  { "canal": "GitHub", "url": "https://github.com/europesip/dx-analytics", "version": "0.1.0", "licencia": "MIT" }
+  {
+   "canal": "GitLab",
+   "url": "https://gitlab.k3s.europesip.com/opensource/dx-analytics",
+   "version": "0.2.0",
+   "licencia": "MIT"
+  },
+  {
+   "canal": "GitHub",
+   "url": "https://github.com/europesip/dx-analytics",
+   "version": "0.2.0",
+   "licencia": "MIT"
+  }
  ],
  "software": {
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "HCL DX Compose, HCL DX 9.5 (navegador web)",
-  "softwareVersion": "0.1.0",
+  "softwareVersion": "0.2.0",
   "license": "https://opensource.org/licenses/MIT"
  },
  "docs": {
@@ -133,7 +144,13 @@
   "where": "GitLab",
   "what": "Análisis, especificación del dataLayer y de los eventos, configuración, contrato con DX Cookie Consent, instalación en HCL DX y demo."
  },
- "videos": [],
+ "videos": [
+  {
+   "id": "vdkPuaJAtuE",
+   "title": "DX Analytics, by EUROPESIP: analítica que entiende HCL DX (código abierto, MIT)",
+   "date": "2026-12-07"
+  }
+ ],
  "enlaces_relacionados": [
   "dx-cookie-consent",
   "dx-total-experience",

@@ -153,7 +153,7 @@ Consent Mode y puede recibir eventos sin consentimiento cuando DX Cookie Consent
 |---|---|---|---|
 | `datalayer` (GTM) | `dataLayer.push({dxan: null})` y `dataLayer.push({event: 'dxan_<evento>', dxan: {event, event_id, …parámetros}})` | `true` (configurable) | `name` (`dataLayer`), `eventPrefix` (`dxan_`), `consentMode`, `events`, `exclude` |
 | `ga4` (gtag) | `gtag('event', nombre, {send_to: id, …})`. No carga gtag.js: lo carga DX Cookie Consent (integración `ga4` o `gtm` con una etiqueta de Google para el mismo ID) | `true` | `id`, `pageView` (`spa` por defecto: solo cambios de ruta, porque la etiqueta de Google ya envía el primero; `all`; `none`), `eventNames`, `events`, `exclude` |
-| `matomo` | `_paq.push(['trackEvent', 'DX', evento, etiqueta])`, `trackSiteSearch`, `trackPageView` en cambios de ruta. No carga matomo.js: lo carga DX Cookie Consent (integración `matomo`) | `false` (solo con consentimiento) | `category` (`DX`), `pageView`, `events`, `exclude` |
+| `matomo` | `_paq.push(['trackEvent', 'DX', evento, etiqueta])`, `trackSiteSearch`, `trackPageView` en cambios de ruta. No carga matomo.js: lo carga DX Cookie Consent (integración `matomo`) | `false`; con Matomo sin cookies de DX Cookie Consent 0.5 (`isCookieless('matomo')`) también antes de decidir y tras rechazar, porque Matomo no escribe cookies en ese estado | `category` (`DX`), `pageView`, `cookieless` (`inherit` por defecto, `true`, `false`), `events`, `exclude` |
 | `hclDiscover` (opcional) | HCL Discover (repetición de sesiones, antes Tealeaf): `TLT.logCustomEvent('dxan_<evento>', {event_id, …parámetros})` del SDK UI Capture. Si el SDK aún no está cargado, guarda hasta 50 eventos y los envía cuando aparece (30 s como máximo). No carga el SDK: lo carga DX Cookie Consent como script bloqueado de la categoría `analytics`, porque crea la cookie de sesión `TLTSID` | `false` (solo con consentimiento) | `pageView` (`none` por defecto: Discover ya registra las cargas de página; `all`), `eventPrefix` (`dxan_`), `events`, `exclude` |
 | propios | `DXAnalytics.registerDestination('mio', function (api, opciones) { return { consentMode: false, send: function (ev) {…} }; })` y `"destinations": {"mio": {...}}` | lo que declare | `type` para usar la fábrica de otro nombre |
 
@@ -170,6 +170,7 @@ DX Analytics usa solo la API pública de DX Cookie Consent (`window.DXCookieCons
 | `hasConsent(categoría)` | ¿Está aceptada `consent.category` (`analytics`)? |
 | `getConsent()` | `null` = sin decisión (cola); `implicit: true` (0.4, perfiles opt-out y aviso) = no es una decisión del visitante |
 | `getConfig().googleConsentMode` | Modo avanzado (`mode` distinto de `basic`) = se permiten eventos sin cookies a destinos con `consentMode` |
+| `isCookieless('matomo')` (0.5) | Matomo funciona sin cookies antes de decidir (`requireCookieConsent`): el destino `matomo` recibe eventos en `pending` y `denied` |
 | eventos `dxcc:ready`, `dxcc:changed`, `consent:changed`, `dxcc:jurisdiction` (pedido para 0.4.x) | Volver a calcular el estado; enviar la cola al aceptar; vaciarla al rechazar |
 | `getJurisdiction()` (0.4) | Informativo (pruebas, depuración) |
 

@@ -228,6 +228,25 @@ test('Consent Mode advanced: Google destinations get cookieless events before co
   await context.close();
 });
 
+test('Matomo cookieless mode of DX Cookie Consent 0.5: Matomo gets events before consent and after a rejection', async () => {
+  const { context, page } = await open('?gcm=basic&matomo=cookieless');
+  await page.waitForFunction(() => window.__dxccDemo && window.__dxccDemo.matomo);
+  assert.equal(await page.evaluate(() => DXCookieConsent.isCookieless('matomo')), true);
+  await clickNoNav(page, '#out');
+  await settle(page);
+  const calls = () => page.evaluate(() => window.__dxccDemo.matomoCalls || []);
+  assert.ok((await calls()).includes('trackEvent'), 'event sent to Matomo before the decision');
+  assert.ok(!(await gtagEvents(page)).some((e) => e.name === 'click'), 'GA4 still waits (Consent Mode basic)');
+  assert.ok(!(await context.cookies()).some((c) => c.name.startsWith('_pk_')), 'no Matomo cookie');
+  await page.click('.dxcc-banner [data-dxcc-action=reject]');
+  const before = (await calls()).filter((c) => c === 'trackEvent').length;
+  await clickNoNav(page, '#out');
+  await settle(page);
+  assert.ok((await calls()).filter((c) => c === 'trackEvent').length > before, 'still measured without cookies after reject');
+  assert.ok(!(await context.cookies()).some((c) => c.name.startsWith('_pk_')));
+  await context.close();
+});
+
 test('Global Privacy Control: no events at all (not even cookieless) until an explicit accept', async () => {
   const { context, page } = await open('?gcm=advanced', { init: () => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true }) });
   await settle(page);
