@@ -1,0 +1,23 @@
+<!-- SPDX-License-Identifier: MIT - Copyright (c) 2026 EuropeSIP Communications, S.L. -->
+<!--
+  DX Analytics, by EUROPESIP - WCM HTML component "dxan-context": the HCL DX context of the page, written by WCM tags.
+  Attributes, not JSON: a title with quotes cannot break anything (the browser decodes the attribute).
+  Empty values and tags WCM leaves unresolved are ignored by the module; page id, login state, theme and locale also
+  come from ibmCfg in Portal 8.5 based themes.
+  To verify on each CF level: which [Property context="current" ...] fields resolve when the component is rendered by
+  a theme injector (outside a WCM viewer the "current" content may be the page's default content or nothing).
+  Never put personal data here. data-user-id only with "user": {"enabled": true} (it is hashed in the browser and only
+  sent with consent); it needs a legal basis and must be in the privacy notice.
+-->
+<div id="dxan-context" hidden
+  data-language="[Plugin:Locale]"
+  data-site-name="My site"
+  data-virtual-portal=""
+  data-content-id="[Property context="current" type="content" field="id"]"
+  data-content-title="[Property context="current" type="content" field="title" htmlencode="true"]"
+  data-authoring-template="[Property context="current" type="content" field="authtemplate" htmlencode="true"]"
+  data-site-area-path="[Property context="current" type="sitearea" field="title" htmlencode="true"]"
+  data-library="[Property context="current" type="content" field="library" htmlencode="true"]"></div>
+<!-- Error page layout (404): add data-dxan-error="404" to its main element, or here:
+<meta name="dxan:status" content="404">
+-->

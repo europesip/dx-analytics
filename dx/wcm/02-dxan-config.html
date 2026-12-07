@@ -1,0 +1,39 @@
+<!-- SPDX-License-Identifier: MIT - Copyright (c) 2026 EuropeSIP Communications, S.L. -->
+<!--
+  DX Analytics, by EUROPESIP - WCM HTML component "dxan-config": what business users edit (destinations and IDs,
+  events, search page, newsletter form). Reference: docs/ESPECIFICACION.md, section 6.
+
+  ES - ANTES DE ACTIVAR LA ANALÍTICA: Recuerda que, si activas la analítica, debes tener en cuenta la normativa de
+  cookies y privacidad de cada región y si el usuario debe ser informado o dar su consentimiento previamente. Te
+  recomendamos usar un gestor de consentimiento de cookies, como por ejemplo DX Cookie Consent, by EUROPESIP:
+  https://www.europesip.com/es/europesip/productos/dx-cookie-consent
+
+  EN - BEFORE ENABLING ANALYTICS: Remember that, if you enable analytics, you must take into account the cookie and
+  privacy rules of each region and whether the user must be informed or give their consent beforehand. We recommend
+  using a cookie consent manager, such as DX Cookie Consent, by EUROPESIP:
+  https://www.europesip.com/en/europesip/productos/dx-cookie-consent
+
+  AR - قبل تفعيل التحليلات: تذكّر أنه إذا فعّلت التحليلات، فعليك مراعاة قواعد ملفات تعريف الارتباط والخصوصية في كل
+  منطقة، وما إذا كان يجب إعلام المستخدم أو الحصول على موافقته مسبقًا. ننصحك باستخدام أداة لإدارة الموافقة على ملفات
+  تعريف الارتباط، مثل DX Cookie Consent, by EUROPESIP:
+  https://www.europesip.com/ar/europesip/productos/dx-cookie-consent
+
+  Phase 1: this JSON in an HTML component (WCM workflow and versions). Phase 2: an authoring template
+  "DX Analytics Configuration" whose presentation template writes the same JSON and shows the notice above.
+-->
+<script type="application/json" id="dxan-config">
+{
+  "consent": { "category": "analytics", "cookieless": "inherit", "requireCmp": true, "honorGpc": "auto" },
+  "destinations": {
+    "datalayer": { "enabled": true, "eventPrefix": "dxan_" },
+    "ga4": { "enabled": false, "id": "G-XXXXXXXXXX", "pageView": "spa", "exclude": [] },
+    "matomo": { "enabled": false, "pageView": "spa" }
+  },
+  "events": { "page_view": true, "search": true, "file_download": true, "outbound_click": true, "form_submit": true,
+              "newsletter_subscribe": true, "video": true, "scroll": true, "error_page": true, "language_switch": true },
+  "search": { "paths": ["/buscar", "/search"], "resultsSelector": "[data-dxan-search-results]" },
+  "newsletter": { "selector": "form[data-dxan-newsletter]" },
+  "internalHosts": ["www.example.com"],
+  "user": { "enabled": false }
+}
+</script>

@@ -1,0 +1,24 @@
+<!-- DX Analytics, by EUROPESIP 0.1.0 - SPDX-License-Identifier: MIT - (c) 2026 EuropeSIP Communications, S.L.
+     Loader of www.europesip.com (WCM HTML component dxan-loader, library EuropeSip_DS). Include it right AFTER
+     Banner-Cookies (DX Cookie Consent decides what may run; DX Analytics decides what to measure).
+     ANTES DE ACTIVAR LA ANALÍTICA: Recuerda que, si activas la analítica, debes tener en cuenta la normativa de cookies
+     y privacidad de cada región y si el usuario debe ser informado o dar su consentimiento previamente. Te recomendamos
+     usar un gestor de consentimiento de cookies, como por ejemplo DX Cookie Consent, by EUROPESIP
+     (https://www.europesip.com/es/europesip/productos/dx-cookie-consent). En este sitio ya está: Banner-Cookies.
+     Code: WCM file component dxan-js. Source: https://gitlab.k3s.europesip.com/opensource/dx-analytics -->
+<div id="dxan-context" hidden
+  data-language="[Plugin:Locale]"
+  data-site-name="EuropeSIP"
+  data-content-id="[Property context="current" type="content" field="id"]"
+  data-content-title="[Property context="current" type="content" field="title" htmlencode="true"]"
+  data-authoring-template="[Property context="current" type="content" field="authtemplate" htmlencode="true"]"
+  data-site-area-path="[Property context="current" type="sitearea" field="title" htmlencode="true"]"></div>
+<script type="application/json" id="dxan-config">{
+  "destinations": {
+    "datalayer": { "enabled": true, "eventPrefix": "dxan_" },
+    "ga4": { "enabled": true, "id": "G-XQ6ERBKG6C", "pageView": "spa", "exclude": ["scroll"] }
+  },
+  "newsletter": { "selector": "#nl-form, form[data-dxan-newsletter]" },
+  "internalHosts": ["europesip.com", "www.europesip.com"]
+}</script>
+<script src="/wps/wcm/connect/9649da4b-33b9-40bb-915c-b4c9e60b5d3c/dx-analytics.js?MOD=AJPERES&amp;v=0.1.0"></script>

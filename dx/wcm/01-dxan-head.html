@@ -1,0 +1,15 @@
+<!-- SPDX-License-Identifier: MIT - Copyright (c) 2026 EuropeSIP Communications, S.L. -->
+<!--
+  DX Analytics, by EUROPESIP - WCM HTML component "dxan-head" (library "DX Analytics").
+  Put it in the head or the foot injector of the theme, AFTER DX Cookie Consent (component "dxcc-head" of the
+  library "DX Cookie Consent"): DX Cookie Consent decides what may run, DX Analytics what to measure.
+    a) BluePrint / Woodburn Studio themes: page parameter wcmHeadInjectorID or wcmFootInjectorID = ID of a component
+       that includes dxcc-head and then this one.
+    b) Any Portal 8.5 based theme: a theme module contribution (like dx-cookie-consent/dx/theme).
+    c) A site that already injects DX Cookie Consent: one line after it, e.g. in the foot injector.
+  dxan-js is a WCM File component of the same library, uploaded with Content-Type text/js (served as
+  application/javascript; any other type is refused by browsers because DX sends X-Content-Type-Options: nosniff).
+-->
+[Component name="dx analytics/dxan-context"]
+[Component name="dx analytics/dxan-config"]
+<script src="[Component name="dx analytics/dxan-js" format="url"]"></script>

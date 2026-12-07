@@ -1,0 +1,138 @@
+{
+ "slug": "dx-analytics",
+ "nombre": "DX Analytics",
+ "seo": {
+  "titulo": "EuropeSIP | DX Analytics for HCL DX",
+  "descripcion": "Open-source (MIT) analytics for HCL DX: portal context in the dataLayer and built-in events for GA4, GTM or Matomo, only with consent.",
+  "keywords": "DX Analytics, HCL DX analytics, HCL DX dataLayer, Google Analytics 4 HCL DX, Google Tag Manager, Matomo, Consent Mode v2, DX Cookie Consent, portal web measurement, HCL DX Compose",
+  "og_title": "DX Analytics: what to measure on your HCL DX portal, with consent",
+  "og_description": "HCL DX context in the dataLayer and built-in portal events (searches, downloads, forms, videos, languages, 404) for GA4, GTM or Matomo, on top of DX Cookie Consent. MIT licence."
+ },
+ "hero": {
+  "titulo": "DX Analytics: measurement for your HCL DX portal, consent first",
+  "entradilla": "Open-source module that publishes the HCL DX context of every page in the dataLayer and measures searches, downloads, forms, videos, language switches and error pages out of the box, sending them to Google Analytics 4, Google Tag Manager or Matomo only when the visitor allows it. It works together with DX Cookie Consent and installs with WCM components."
+ },
+ "secciones": [
+  {
+   "eyebrow": "What it is",
+   "titulo_1": "What to measure",
+   "titulo_2": "on an HCL DX portal",
+   "texto": "An analytics tag pasted into the theme sees addresses, not a portal: it does not know which site area, content or authoring template is behind each page, or whether the visitor is signed in. DX Analytics adds that context to every page and every event.\n\nIt also measures what matters on a portal out of the box: searches with their number of results, DAM and WCM downloads, form submissions, newsletter sign-ups, videos, reading depth, language switches, 404 pages and the internal routes of Script Applications."
+  },
+  {
+   "eyebrow": "With DX Cookie Consent",
+   "titulo_1": "One decides what runs,",
+   "titulo_2": "the other what is measured",
+   "texto": "DX Cookie Consent decides what may run on the page according to the rules of each region; DX Analytics defines what is measured and sends it only when that consent allows it. While the visitor has not decided, the events of the page wait: if they accept, they are sent; if they reject, they are dropped; if they withdraw consent, everything stops.\n\nWith Google Consent Mode advanced, Google destinations only receive cookieless measurements until the visitor accepts. Global Privacy Control and the «Do Not Sell or Share» choice of the US profile are honoured."
+  },
+  {
+   "eyebrow": "Who it is for",
+   "titulo_1": "Portal teams",
+   "titulo_2": "and digital marketing",
+   "texto": "For organisations with HCL DX Compose or HCL DX 9.5 portals that want to know what is read, what is searched for and not found, what is downloaded and what converts, by site area, template, language or virtual portal, without building every trigger in Google Tag Manager by hand.\n\nIt works with the Google Analytics 4 property or Google Tag Manager container you already have, or with self-hosted Matomo if you prefer measurement data to stay in your own infrastructure."
+  },
+  {
+   "eyebrow": "The HCL DX context",
+   "titulo_1": "A standard dataLayer",
+   "titulo_2": "on every page",
+   "texto": "Every page publishes the page type, the id and unique name of the portal page, the title, the WCM site area, the id, title and authoring template of the content, the language, the virtual portal, whether the visitor is anonymous or signed in, the theme and the device type.\n\nThe values come from WCM tags and the theme configuration, with no server code. Personal data is never published; a pseudonymous user id, hashed in the browser, only if the site owner enables it and the visitor consents."
+  },
+  {
+   "eyebrow": "Built-in events",
+   "titulo_1": "Searches, downloads,",
+   "titulo_2": "forms and videos",
+   "texto": "DX Analytics recognises DX Search searches and their number of results, file downloads from DAM, WCM components and the site itself, links to other domains, form submissions (HCL Leap too when it can be detected), newsletter sign-ups, the YouTube videos that DX Cookie Consent loads on click and HTML5 videos, reading depth, language switches and error pages.\n\nIt never sends form values, removes e-mails and long numbers from texts and sends addresses without parameters."
+  },
+  {
+   "eyebrow": "Destinations",
+   "titulo_1": "Google Analytics 4,",
+   "titulo_2": "Tag Manager and Matomo",
+   "texto": "Events reach the Google Tag Manager dataLayer, Google Analytics 4 with the event names recommended by Google so that its standard reports work, and Matomo. Other destinations are added with a small adapter.\n\nTo avoid double counting, each destination can receive only the events you choose: for example, leave reading depth to GA4 enhanced measurement."
+  },
+  {
+   "eyebrow": "How it installs",
+   "titulo_1": "WCM components,",
+   "titulo_2": "no WAR, no custom image",
+   "texto": "The JavaScript is published as a WCM file component, the configuration is an HTML component that business users can edit with versions and approval workflow, and the context is written by WCM tags. Everything goes into the head or foot injector of the theme, right after DX Cookie Consent.\n\nScript Applications are measured on route changes by themselves and get a small helper for their own events. The library is deployed with DX Delivery Operator or DX Transfer Studio."
+  },
+  {
+   "eyebrow": "Availability and licence",
+   "titulo_1": "Open source",
+   "titulo_2": "under the MIT licence",
+   "texto": "DX Analytics is distributed under the MIT licence, with its code, automated tests, demo and documentation on GitLab and GitHub. It is tested on www.europesip.com, in Spanish, English and Arabic, with its Google Tag Manager and Google Analytics 4.\n\nEuropeSIP offers implementation services: a measurement plan for your portal, the context of your templates, Google Tag Manager and GA4 configuration, reports and dashboards."
+  }
+ ],
+ "funciones": [
+  "HCL DX context in the dataLayer of every page: page, site area, content, template, language, virtual portal, session, theme and device",
+  "Page views, also on Script Application route changes",
+  "DX Search searches with the term and the number of results",
+  "Downloads from DAM, WCM and the site, and links to other domains",
+  "Form submissions and newsletter sign-ups, without field values",
+  "Click-to-load YouTube videos and HTML5 videos: start, progress and completion",
+  "Reading depth, language switches and 404 pages",
+  "Destinations: Google Tag Manager, Google Analytics 4 and Matomo, and others through an adapter",
+  "Nothing is sent without the consent decided by DX Cookie Consent, with a queue until the decision",
+  "Google Consent Mode advanced or basic, Global Privacy Control and «Do Not Sell or Share»",
+  "Regulatory notice in Spanish, English and Arabic when analytics is enabled",
+  "No dependencies; installs with WCM components and deploys with DX Delivery Operator"
+ ],
+ "faq": [
+  {
+   "q": "What is DX Analytics?",
+   "a": "An open-source module by EuropeSIP that publishes the HCL DX context of every page in the dataLayer and measures the events of a portal out of the box (searches, downloads, forms, videos, languages, error pages), sending them to Google Analytics 4, Google Tag Manager or Matomo only when consent allows it."
+  },
+  {
+   "q": "How does it relate to DX Cookie Consent?",
+   "a": "DX Cookie Consent decides what may run on the page; DX Analytics defines what is measured and sends it only when DX Cookie Consent allows it. Together they cover consent and measurement of an HCL DX portal. DX Analytics can work with another consent manager through its configuration, but it is designed and tested with DX Cookie Consent."
+  },
+  {
+   "q": "What happens if I enable analytics without a consent manager?",
+   "a": "By default nothing is sent and the module shows a notice: if you enable analytics, you must take into account the cookie and privacy rules of each region and whether the user must be informed or give their consent beforehand. We recommend using a cookie consent manager, such as DX Cookie Consent, by EUROPESIP."
+  },
+  {
+   "q": "Does it send personal data?",
+   "a": "No. It never sends form values, removes e-mails and long numbers from search terms and link texts, and sends addresses without parameters. The pseudonymous user id is optional, hashed in the browser and only used if the site owner enables it and the visitor consents."
+  },
+  {
+   "q": "Do I need to change my Google Analytics or Google Tag Manager?",
+   "a": "No. DX Analytics sends events to the Google Analytics 4 property and Google Tag Manager container you already have, with the event names recommended by Google. To analyse by site area or template, register those parameters as custom dimensions in GA4."
+  },
+  {
+   "q": "Does it work with HCL DX Compose and HCL DX 9.5?",
+   "a": "Yes. It installs with WCM components and the theme injector, so it works for DX Compose on Kubernetes and for classic HCL DX installations, with no WAR and no custom Web Engine image."
+  },
+  {
+   "q": "Does it measure Script Applications?",
+   "a": "Yes. Route changes of a Script Application count as page views without reloading the page, and the application can send its own events with a small JavaScript helper."
+  },
+  {
+   "q": "Can I use Matomo instead of Google?",
+   "a": "Yes. Matomo is one of the included destinations and, self-hosted in your own cluster, keeps measurement data inside your infrastructure. Matomo only receives data with consent."
+  },
+  {
+   "q": "What licence does it have?",
+   "a": "The MIT licence. The code, tests, demo and documentation are on GitLab and GitHub. EuropeSIP offers implementation and support services separately."
+  },
+  {
+   "q": "Will there be ready-made dashboards and reports?",
+   "a": "They are planned: report templates for Google Analytics 4 and Looker Studio, notes to export to BigQuery and Grafana dashboards for self-hosted Matomo."
+  }
+ ],
+ "disponibilidad": [
+  { "canal": "GitLab", "url": "https://gitlab.k3s.europesip.com/opensource/dx-analytics", "version": "0.1.0", "licencia": "MIT" },
+  { "canal": "GitHub", "url": "https://github.com/europesip/dx-analytics", "version": "0.1.0", "licencia": "MIT" }
+ ],
+ "software": {
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "HCL DX Compose, HCL DX 9.5 (web browser)",
+  "softwareVersion": "0.1.0",
+  "license": "https://opensource.org/licenses/MIT"
+ },
+ "docs": {
+  "url": "https://gitlab.k3s.europesip.com/opensource/dx-analytics",
+  "where": "GitLab",
+  "what": "Analysis, dataLayer and event specification, configuration, contract with DX Cookie Consent, installation on HCL DX and demo."
+ },
+ "videos": [],
+ "enlaces_relacionados": ["dx-cookie-consent", "dx-total-experience", "dx-delivery-operator", "dx-transfer-studio"]
+}

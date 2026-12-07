@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 EuropeSIP Communications, S.L.
+# DX Analytics, by EUROPESIP - install the WCM library "DX Analytics" with the DX Delivery Operator.
+# SKETCH: not applied to any cluster. The library export (WCM data, .tar.bz2) would be published by the CI of this
+# repository as an ORAS artifact, e.g.:  oras push <registry>/dx-analytics/wcm:0.1.0 dx-analytics-wcm.tar.bz2
+# Works the same on DX Compose and DX Core. Install DX Cookie Consent first (same pattern, its own library).
+apiVersion: dx.europesip.com/v1alpha1
+kind: DXWCMLibraryImport
+metadata:
+  name: dx-analytics
+spec:
+  connectionRef: { name: dx }
+  source:
+    image:
+      ref: registry.example.com/dx-analytics/wcm:0.1.0
+  virtualPortal:
+    context: ""                 # empty = base portal; one import per virtual portal
+  libraries:
+    include: ["DX Analytics"]
+  overwrite: false              # an upgrade of dxan-js must NOT overwrite dxan-config (business configuration)
+  dryRun: true
+---
+# Put dxan-head after dxcc-head in the foot injector of a BluePrint/Woodburn site (page parameter on the site root).
+apiVersion: dx.europesip.com/v1alpha1
+kind: DXXMLAccess
+metadata:
+  name: dx-analytics-foot-injector
+spec:
+  connectionRef: { name: dx }
+  variables:
+    DXAN_INJECTOR_ID: "00000000-0000-0000-0000-000000000000"   # ID of a component that includes dxcc-head and dxan-head
+  xml: |
+    <?xml version="1.0" encoding="UTF-8"?>
+    <request xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="PortalConfig_8.5.0.xsd" type="update">
+      <portal action="locate">
+        <content-node action="update" uniquename="my.site.root">
+          <parameter name="wcmFootInjectorID" type="string" update="set"><![CDATA[${DXAN_INJECTOR_ID}]]></parameter>
+        </content-node>
+      </portal>
+    </request>
+  dryRun: true
