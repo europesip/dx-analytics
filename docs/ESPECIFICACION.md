@@ -1,6 +1,6 @@
 # DX Analytics, by EUROPESIP: especificación
 
-Versión de la especificación: 0.1 (módulo 0.1.0). Prefijo de código, eventos del DOM y del `dataLayer`: `dxan`.
+Versión de la especificación: 0.2 (módulo 0.2.0). Prefijo de código, eventos del DOM y del `dataLayer`: `dxan`.
 
 DX Analytics **no decide nada sobre el consentimiento**: lo decide DX Cookie Consent, by EUROPESIP (o el gestor de
 consentimiento que haya). DX Analytics define **qué se mide** en un portal HCL DX y a qué destinos se envía, y solo lo
@@ -51,7 +51,7 @@ dataLayer.push({ event: 'dxan_context', dx: {
   content: { id: '1b2c3d4e-…', title: 'Productos', authoringTemplate: 'Pagina Landing', library: 'EuropeSip_ES' },
   user:    { authenticated: false },           // id: solo si user.enabled, hay consentimiento y la página da un id (2.3)
   device:  { type: 'desktop' },                // desktop | tablet | mobile, por el ancho de la ventana (sin agente de usuario)
-  module:  'dx-analytics/0.1.0'
+  module:  'dx-analytics/0.2.0'
 }});
 ```
 

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 EuropeSIP Communications, S.L.
 # DX Analytics, by EUROPESIP - install the WCM library "DX Analytics" with the DX Delivery Operator.
 # SKETCH: not applied to any cluster. The library export (WCM data, .tar.bz2) would be published by the CI of this
-# repository as an ORAS artifact, e.g.:  oras push <registry>/dx-analytics/wcm:0.1.0 dx-analytics-wcm.tar.bz2
+# repository as an ORAS artifact, e.g.:  oras push <registry>/dx-analytics/wcm:0.2.0 dx-analytics-wcm.tar.bz2
 # Works the same on DX Compose and DX Core. Install DX Cookie Consent first (same pattern, its own library).
 apiVersion: dx.europesip.com/v1alpha1
 kind: DXWCMLibraryImport
@@ -12,7 +12,7 @@ spec:
   connectionRef: { name: dx }
   source:
     image:
-      ref: registry.example.com/dx-analytics/wcm:0.1.0
+      ref: registry.example.com/dx-analytics/wcm:0.2.0
   virtualPortal:
     context: ""                 # empty = base portal; one import per virtual portal
   libraries:
